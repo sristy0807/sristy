@@ -284,7 +284,7 @@ body:has(#rhud[style*="block"]) #raceBtn{display:none}
 <div class="htop"><div><span class="hk">ঢাকার রাস্তায় &middot; on the streets of Dhaka</span><h1>DHAKA<b>METAVERSE</b></h1><div class="hroad"></div><p class="htag">Real streets. Wild traffic. Your city, your rules.</p></div><div class="hstats" id="hstats"></div></div>
 <div class="hmid"></div>
 <div class="hmodes" id="hmodes"></div>
-<div class="hfoot"><button id="hResume" class="hide">&#9654; Resume</button><button id="hSnd" title="Sound">&#128266; Sound on</button><button id="hMus">&#127925; Music</button><span class="hkeys">W/S drive &middot; A/D steer &middot; Shift nitro &middot; H horn &middot; Esc menu</span></div>
+<div class="hfoot"><button id="hResume" class="hide">&#9654; Resume</button><button id="hSnd" title="Sound">&#128266; Sound on</button><button id="hMus">&#127925; Music</button><button id="hReset" title="Start a new career: wallet, rides and free races go back to the start">&#8634; New career</button><span class="hkeys">W/S drive &middot; A/D steer &middot; Shift nitro &middot; H horn &middot; Esc menu</span></div>
 </div></div>
 <div id="hud"><b>Dhaka Metaverse</b><span class="hx"><br>Tap a panel to minimise<span class="kb"><br>Keys: W gas &middot; S brake/reverse &middot; A/D steer &middot; Shift nitro</span></span><span class="hm"> &#9656; tap</span><br>
 <button id="rideBtn" class="on">Ride sharing: ON</button><span class="hx"><br>
@@ -2084,6 +2084,34 @@ function updateRace(dt,p){
 const names=['Rahim','Nusrat','Sabbir','Tania','Arif','Farhana','Mitu','Imran','Sadia','Kamal'];
 const places=['Dhanmondi 27','Satmasjid Rd','Zigatola','Science Lab','Kalabagan','Rapa Plaza','Panthapath','Shankar','Lake View','Mirpur Rd','Sobhanbag','Jigatola Stop'];
 const G={on:false,reqs:[],ride:null,bal:500,income:0,done:0,next:2,nid:1,offers:0,nextRace:500};
+// ===== Saved progress: wallet, income, rides and free race tickets survive a reload =====
+// Stored in localStorage under PROGRESS.key as {v,bal,income,done,offers,nextRace,at}.
+// Only long-lived career values are saved; live job state (requests, current ride, timers) is not.
+// Saving is centralised: a 2 s change check plus pagehide/visibilitychange, so new code that
+// changes G.bal etc. is saved automatically without having to remember to call anything.
+const PROGRESS={key:'dhaka.progress',v:1,
+ fields:['bal','income','done','offers','nextRace'],
+ defaults:{bal:500,income:0,done:0,offers:0,nextRace:500},
+ last:''};
+function progressSnapshot(){const o={v:PROGRESS.v};for(const k of PROGRESS.fields)o[k]=G[k];return o}
+function loadProgress(){
+ try{const raw=localStorage.getItem(PROGRESS.key);if(!raw)return false;
+  const d=JSON.parse(raw);if(!d||d.v!==PROGRESS.v)return false;
+  // every field must be a finite, non-negative whole number, otherwise the whole save is ignored
+  for(const k of PROGRESS.fields)if(!Number.isInteger(d[k])||d[k]<0)return false;
+  for(const k of PROGRESS.fields)G[k]=d[k];
+  // the next free-race milestone must lie above the income already earned
+  if(G.nextRace<=G.income)G.nextRace=(Math.floor(G.income/500)+1)*500;
+  PROGRESS.last=JSON.stringify(progressSnapshot());return true}
+ catch(e){return false}}
+function saveProgress(){
+ const snap=progressSnapshot(),js=JSON.stringify(snap);if(js===PROGRESS.last)return;
+ try{snap.at=Date.now();localStorage.setItem(PROGRESS.key,JSON.stringify(snap));PROGRESS.last=js}catch(e){}}
+function resetProgress(){Object.assign(G,PROGRESS.defaults);saveProgress()}
+loadProgress();
+setInterval(saveProgress,2000);
+addEventListener('pagehide',saveProgress);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProgress()});
 let panelT=0,dirty=true,tt;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let areaT=0;
@@ -2202,6 +2230,9 @@ function homePick(k){audioInit();const cur=started?(mode==='race'?'race':gm):nul
 $('hResume').onclick=()=>hideHome();
 $('hSnd').onclick=()=>{$('muteBtn').click();$('hSnd').innerHTML=sndOn?'&#128266; Sound on':'&#128263; Sound off'};
 $('hMus').onclick=()=>{audioInit();$('musicBtn').click()};
+// New career: wipes saved wallet, rides and free race tickets (best records are kept). Only offered on the home screen when no job is running.
+$('hReset').onclick=()=>{if(!confirm('Start a new career?\nBalance goes back to ৳'+PROGRESS.defaults.bal+', rides and free race tickets reset. Best records are kept.'))return;
+ endJob();gm='free';setRideBtn();resetProgress();homeRender(started);toast('New career started · ৳'+G.bal)};
 addEventListener('keydown',e=>{if(e.code!=='Escape'||e.repeat)return;if(e.target&&e.target.tagName==='INPUT')return;if(HOME){if(started)hideHome()}else if(mode==='city'&&$('result').style.display!=='flex')showHome(true)});
 function openModes(){showHome(true)}
 function openModesOld(){const el=$('result');RS.shown=false;
