@@ -16,7 +16,7 @@ Retired: v1 (rings, gold on navy) and v2 "Line & Wash" (oat paper, terracotta su
 - **Portrait:** Sristy's photo as a 3-tone linocut (ivory / slate / midnight) with brush-torn edges. Source crop: `v3/tools/portrait_crop.png`.
 - **Seal:** hand-carved crimson square with a microphone (Seal D). No Bangla glyph.
 - **Type:** Atma SemiBold (Bangla titles), Hind Siliguri (Bangla body), Spectral Light (Latin logotype "Poetic Echo").
-- **Tagline:** কবিতার প্রতিধ্বনি · **Schedule line:** প্রতিদিন রাত ৯:৩০
+- **Channel graphics show only the name** (portrait + seal + "Poetic Echo"): no tagline, no posting time (Sristy, Dec 6).
 
 ## v3 files
 | Folder | Contents |

@@ -138,13 +138,12 @@ def yt_banner():
         st.putalpha(st.getchannel("A").point(lambda v: int(v * .18)))
         c.alpha_composite(st, ((W - st.width) // 2, y))
     # safe area 1546x423 centred: x 507..2053, y 508..931
-    por = portrait_blob(470, seed=4)
-    c.alpha_composite(por, (560, 720 - 235))
-    lg = logotype(140)
-    c.alpha_composite(lg, (1060, 560))
-    d = ImageDraw.Draw(c)
-    put(d, TAG, F("title", 74), 1070, 760, IVORY, "l")
-    put(d, CREDIT + "   ·   " + SCHED, F("body_b", 52), 1072, 858, CRIMSON_TEXT, "l")
+    por = portrait_blob(420, seed=4)
+    lg = logotype(190)
+    gap = 40
+    x0 = (W - (por.width + gap + lg.width)) // 2
+    c.alpha_composite(por, (x0, 720 - por.height // 2))
+    c.alpha_composite(lg, (x0 + por.width + gap, 720 - lg.height // 2))
     return c
 
 
@@ -155,13 +154,12 @@ def fb_cover():
     st.putalpha(st.getchannel("A").point(lambda v: int(v * .16)))
     c.alpha_composite(st, ((W - st.width) // 2, 560))
     # mobile shows roughly the centre 1100 px: keep content inside x 270..1370
-    por = portrait_blob(440, seed=6)
-    c.alpha_composite(por, (300, 92))
+    por = portrait_blob(400, seed=6)
     lg = logotype(118)
-    c.alpha_composite(lg, (770, 150))
-    d = ImageDraw.Draw(c)
-    put(d, TAG, F("title", 64), 780, 330, IVORY, "l")
-    put(d, CREDIT + "  ·  " + SCHED, F("body_b", 44), 782, 426, CRIMSON_TEXT, "l")
+    gap = 30
+    x0 = (W - (por.width + gap + lg.width)) // 2
+    c.alpha_composite(por, (x0, 312 - por.height // 2))
+    c.alpha_composite(lg, (x0 + por.width + gap, 312 - lg.height // 2))
     return c
 
 
@@ -224,7 +222,6 @@ def end_screen(guides=False):
     c.alpha_composite(lg, ((W - lg.width) // 2, 70))
     put(d, "আরও কবিতা শুনুন", F("title", 58), 1330, 230, IVORY)
     put(d, "সাবস্ক্রাইব করুন", F("title", 50), 440, 790, IVORY)
-    put(d, CREDIT + "  ·  " + SCHED, F("body", 40), W // 2, 996, SLATE_TEXT)
     if guides:
         g = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         dg = ImageDraw.Draw(g)
