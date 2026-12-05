@@ -1,36 +1,33 @@
-# Poetic Echo — brand kit v2 "Line & Wash" (Dec 6 2026)
+# Poetic Echo — brand
 
-The theme comes from the channel's own covers (আকাশলীনা, কেউ কথা রাখেনি): oat paper, one continuous ink line, soft watercolour washes, a terracotta sun behind the art, bold Bangla title, terracotta rule. Every colour below was sampled from those covers. v1 (concentric rings, gold-on-navy) is retired.
-Full rules: project doc `claude/producer-handbook.md`, section 2.
+**Current: v3 "Ink & Seal: Midnight Print" (Dec 6 2026), chosen by Sristy.** Files in `v3/`. Overview: `v3/Poetic_Echo_channel_kit_v3.jpg`.
+Retired: v1 (rings, gold on navy) and v2 "Line & Wash" (oat paper, terracotta sun); the files in this folder's root are v2, kept for history. `audio/` (signature motif) is still current.
 
-## Tokens
+## v3 tokens
 | Token | Hex | Use |
 |---|---|---|
-| Paper | #DFD8C8 | Background, always textured |
-| Ink | #231F18 | Titles, line art, logo line |
-| Ink 2 | #433B31 | Poet name |
-| Muted | #564E43 | Credit line |
-| Terracotta | #AF533D | Hook line, rule, follow prompt |
-| Sun | #C17157 | The sun disc (signature, every piece) |
-| Washes (one per poem) | blush #DEC2AC · periwinkle #ACBCDA · sage #B8C4A8 · ochre #D9B882 · mauve #C9AEC0 | Second watercolour wash in the illustration |
+| Midnight | #12161F | Ground (always lightly textured) |
+| Ivory | #EDE6D6 | Print ink: portrait highlights, titles, line art, logotype |
+| Slate | #59606E | Mid tone in the linocut, credit line |
+| Crimson | #C2373A | The seal, poet name, accents |
 
-Type: Noto Sans Bengali Bold (title), Regular/Medium (poet, credit); Cormorant Garamond SemiBold, tracked capitals (the Latin logotype only).
+- **Portrait:** Sristy's photo as a 3-tone linocut (ivory / slate / midnight) with brush-torn edges. Source crop: `v3/tools/portrait_crop.png`.
+- **Seal:** hand-carved crimson square with a microphone (Seal D). No Bangla glyph.
+- **Type:** Atma SemiBold (Bangla titles), Hind Siliguri (Bangla body), Spectral Light (Latin logotype "Poetic Echo").
+- **Tagline:** কবিতার প্রতিধ্বনি · **Schedule line:** প্রতিদিন রাত ৯:৩০
 
-## Logo
-Sun setting on a river; the ripples below are its echo. `logo/mark.png`, `logo_horizontal_ink.png`, `logo_stacked_ink.png`, `profile_picture_800.jpg`.
-
-## Files
+## v3 files
 | Folder | Contents |
 |---|---|
-| `audio/` | `motif_open.wav` (2.0 s), `motif_end.wav` (1.5 s). Original, from `tools/pe_motif.py` |
-| `endcards/` | `endcard_9x16.mp4`, `endcard_16x9.mp4`: the line draws itself, the sun rises, logotype + credit + follow prompt |
-| `fonts/` | Noto Sans/Serif Bengali, Cormorant Garamond, OFL licences |
-| `tools/` | `pe_brand.py` (logo, cover, thumb, title card, end card) · `pe_motif.py` |
-| `samples/` | আকাশলীনা and কেউ কথা রাখেনি re-set in the system (art cropped from the originals), বনলতা সেন without art (logo as art), title card |
+| `v3/shared/` | profile_picture_800.png, logo_horizontal.png, seal_mic_1000.png |
+| `v3/youtube/` | profile_800x800, banner_2560x1440 (safe area 1546×423 centred), watermark_150x150, end_screen_bg_1920x1080, end_screen_layout_guide |
+| `v3/facebook/` | profile_720x720, cover_1640x624 (content kept in the centre 1100 px for mobile) |
+| `v3/instagram/` | profile_320, highlight covers (আবৃত্তি, প্রেম, দেশ, অনুরোধ, নতুন), sample quote post 1080×1350 |
+| `v3/templates/` | sample Reel/Shorts cover 1080×1920, sample thumbnail 1280×720 |
+| `v3/video/` | endcard_9x16.mp4, endcard_16x9.mp4 (seal stamps in, 1.5 s, motif_end), sample title card (2 s, motif_open) |
+| `v3/tools/` | `brand_v3.py` (all templates), `ink_profile.py` (linocut, seal, brush) |
 
 ```
-python3 tools/pe_brand.py cover --title "বনলতা সেন" --poet "জীবনানন্দ দাশ" --line "…" --art art.png --wash ochre --out cover.jpg
-python3 tools/pe_brand.py thumb --title … --poet … --art art.png --out thumb.jpg
-python3 tools/pe_brand.py title --title … --poet … --art art.png --ratio 9x16 --out title.mp4
+cd anywhere && python3 -c "import sys; sys.path.insert(0,'brand/v3/tools'); import brand_v3 as b; b.cover('বনলতা সেন','জীবনানন্দ দাশ', line='…', art='art.png').convert('RGB').save('cover.jpg')"
 ```
-`--line` (hook line in terracotta) is for public-domain poems only. `--art` should be a transparent PNG of the poem's line illustration.
+Output goes to `./build`. `line=` (a hook line) is for public-domain poems only. `art=` is a transparent PNG of the poem's illustration in ivory (and optionally crimson) on transparent background; without it a placeholder brush moon is used.
