@@ -8,8 +8,10 @@ Retired: v1 (rings, gold on navy) and v2 "Line & Wash" (oat paper, terracotta su
 |---|---|---|
 | Midnight | #12161F | Ground (always lightly textured) |
 | Ivory | #EDE6D6 | Print ink: portrait highlights, titles, line art, logotype |
-| Slate | #59606E | Mid tone in the linocut, credit line |
-| Crimson | #C2373A | The seal, poet name, accents |
+| Slate | #59606E | Mid tone in the linocut (graphics only, too dark for text) |
+| Crimson | #C2373A | The seal and graphics only (never text) |
+| Vermilion text | #FF7A6B | All red text: poet name, credit/schedule lines (7.1:1 on midnight, AAA) |
+| Silver text | #B8BDC8 | Secondary text, credit lines (9.6:1) |
 
 - **Portrait:** Sristy's photo as a 3-tone linocut (ivory / slate / midnight) with brush-torn edges. Source crop: `v3/tools/portrait_crop.png`.
 - **Seal:** hand-carved crimson square with a microphone (Seal D). No Bangla glyph.

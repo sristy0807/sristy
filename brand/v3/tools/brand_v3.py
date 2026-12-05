@@ -19,7 +19,9 @@ import ink_profile as ip  # noqa: E402
 MID_NIGHT = (18, 22, 31)
 IVORY = (237, 230, 214)
 SLATE = (89, 96, 110)
-CRIMSON = (194, 55, 58)
+CRIMSON = (194, 55, 58)        # seal and graphics only
+CRIMSON_TEXT = (255, 122, 107)  # red text: 7.1:1 on midnight (AAA)
+SLATE_TEXT = (184, 189, 200)    # secondary text: 9.6:1
 ip.PAPER, ip.INK, ip.MID, ip.VERM = MID_NIGHT, IVORY, SLATE, CRIMSON
 
 FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
@@ -142,7 +144,7 @@ def yt_banner():
     c.alpha_composite(lg, (1060, 560))
     d = ImageDraw.Draw(c)
     put(d, TAG, F("title", 74), 1070, 760, IVORY, "l")
-    put(d, CREDIT + "   ·   " + SCHED, F("body", 46), 1072, 862, CRIMSON, "l")
+    put(d, CREDIT + "   ·   " + SCHED, F("body_b", 52), 1072, 858, CRIMSON_TEXT, "l")
     return c
 
 
@@ -159,7 +161,7 @@ def fb_cover():
     c.alpha_composite(lg, (770, 150))
     d = ImageDraw.Draw(c)
     put(d, TAG, F("title", 64), 780, 330, IVORY, "l")
-    put(d, CREDIT + "  ·  " + SCHED, F("body", 38), 782, 430, CRIMSON, "l")
+    put(d, CREDIT + "  ·  " + SCHED, F("body_b", 44), 782, 426, CRIMSON_TEXT, "l")
     return c
 
 
@@ -172,10 +174,10 @@ def cover(title, poet, line=None, art=None, out=None):
     d = ImageDraw.Draw(c)
     y = 1100
     y += put(d, title, fit(d, title, "title", 920, 150), 540, y, IVORY) + 46
-    y += put(d, poet, F("body_b", 54), 540, y, CRIMSON) + 44
+    y += put(d, poet, F("body_b", 62), 540, y, CRIMSON_TEXT) + 44
     if line:
         y += put(d, line, fit(d, line, "body_l", 900, 44), 540, y, IVORY + (210,)) + 50
-    y += put(d, CREDIT, F("body", 40), 540, y, SLATE) + 50
+    y += put(d, CREDIT, F("body", 44), 540, y, SLATE_TEXT) + 50
     sz = 96
     c.alpha_composite(ip.seal(sz, "mic"), ((W - sz) // 2, min(1600 - sz, max(y, 1440))))
     return c
@@ -189,7 +191,7 @@ def thumb(title, poet, art=None):
     d = ImageDraw.Draw(c)
     ft = fit(d, title, "title", 620, 150)
     th = put(d, title, ft, 620, 190, IVORY, "l")
-    put(d, poet, F("body_b", 58), 624, 190 + th + 46, CRIMSON, "l")
+    put(d, poet, F("body_b", 66), 624, 190 + th + 46, CRIMSON_TEXT, "l")
     c.alpha_composite(ip.seal(92, "mic"), (624, 470))
     put(d, CREDIT, F("body", 40), 736, 500, IVORY + (200,), "l")
     return c
@@ -207,7 +209,7 @@ def quote_post(line1, line2, poet, title):
     st = ip.brush_stroke(220, 14, seed=8)
     c.alpha_composite(st, ((W - 220) // 2, y))
     y += 60
-    put(d, f"{title} — {poet}", F("body_b", 44), 540, y, CRIMSON)
+    put(d, f"{title} — {poet}", F("body_b", 52), 540, y, CRIMSON_TEXT)
     lg = logotype(64)
     c.alpha_composite(lg, ((W - lg.width) // 2, 1160))
     return c
@@ -222,14 +224,14 @@ def end_screen(guides=False):
     c.alpha_composite(lg, ((W - lg.width) // 2, 70))
     put(d, "আরও কবিতা শুনুন", F("title", 58), 1330, 230, IVORY)
     put(d, "সাবস্ক্রাইব করুন", F("title", 50), 440, 790, IVORY)
-    put(d, CREDIT + "  ·  " + SCHED, F("body", 34), W // 2, 1000, SLATE)
+    put(d, CREDIT + "  ·  " + SCHED, F("body", 40), W // 2, 996, SLATE_TEXT)
     if guides:
         g = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         dg = ImageDraw.Draw(g)
         dg.ellipse([440 - 150, 560 - 150, 440 + 150, 560 + 150], outline=CRIMSON + (255,), width=4)
-        put(dg, "Subscribe element", F("body", 28), 440, 545, CRIMSON)
+        put(dg, "Subscribe element", F("body", 28), 440, 545, CRIMSON_TEXT)
         dg.rectangle([1000, 320, 1660, 691], outline=CRIMSON + (255,), width=4)
-        put(dg, "Video element (best for viewer)", F("body", 28), 1330, 490, CRIMSON)
+        put(dg, "Video element (best for viewer)", F("body", 28), 1330, 490, CRIMSON_TEXT)
         c.alpha_composite(g)
     return c
 
@@ -302,7 +304,7 @@ def end_card(ratio):
         st = ip.brush_stroke(int(520 * ease((t - .45) / .45)) + 2, 14, seed=5)
         fr.alpha_composite(st, ((W - 520) // 2, cy + sz // 2 + 185))
         a2 = int(255 * ease((t - .6) / .4))
-        put(d, CREDIT, F("body_b", 48), W // 2, cy + sz // 2 + 240, CRIMSON + (a2,))
+        put(d, CREDIT, F("body_b", 54), W // 2, cy + sz // 2 + 236, CRIMSON_TEXT + (a2,))
         put(d, "কবিতা ভালো লাগলে ফলো করুন", F("body", 40), W // 2, cy + sz // 2 + 320, IVORY + (a2,))
         frames.append(fr)
     _encode(frames, fps, os.path.join(AUDIO, "motif_end.wav"), os.path.join(OUT, "video", f"endcard_{ratio}.mp4"), dur)
@@ -323,7 +325,7 @@ def title_card(title, poet, out, art=None):
         d = ImageDraw.Draw(fr)
         a = int(255 * ease((t - .35) / .5))
         h = put(d, title, fit(d, title, "title", 920, 150), 540, 1110 + int(18 * (1 - a / 255)), IVORY + (a,))
-        put(d, poet, F("body_b", 54), 540, 1110 + h + 46, CRIMSON + (int(255 * ease((t - .7) / .5)),))
+        put(d, poet, F("body_b", 62), 540, 1110 + h + 46, CRIMSON_TEXT + (int(255 * ease((t - .7) / .5)),))
         frames.append(fr)
     _encode(frames, fps, os.path.join(AUDIO, "motif_open.wav"), out, dur)
 
