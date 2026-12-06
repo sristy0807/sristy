@@ -1,35 +1,32 @@
 # Poetic Echo — brand
 
-**Current: v3 "Ink & Seal: Midnight Print" (Dec 6 2026), chosen by Sristy.** Files in `v3/`. Overview: `v3/Poetic_Echo_channel_kit_v3.jpg`.
-Retired: v1 (rings, gold on navy) and v2 "Line & Wash" (oat paper, terracotta sun); the files in this folder's root are v2, kept for history. `audio/` (signature motif) is still current.
+**Current: v4 "Mono Acid · Poster" (chosen by Sristy, Dec 6 2026).** Files in `v4/`.
+It applies to Instagram (@poeticecho.sristy) now and to every future YouTube and Facebook video.
+Retired: v1 (rings, gold on navy), v2 "Line & Wash" (files in this folder's root), v3 "Ink & Seal: Midnight Print" (`v3/`, superseded the same day). The YouTube banner and Facebook cover still use v3 until they're redone in v4. `audio/` (signature motif) is still current.
 
-## v3 tokens
+## v4 tokens
 | Token | Hex | Use |
 |---|---|---|
-| Midnight | #12161F | Ground (always lightly textured) |
-| Ivory | #EDE6D6 | Print ink: portrait highlights, titles, line art, logotype |
-| Slate | #59606E | Mid tone in the linocut (graphics only, too dark for text) |
-| Crimson | #C2373A | The seal and graphics only (never text) |
-| Vermilion text | #FF7A6B | All red text: poet name, credit/schedule lines (7.1:1 on midnight, AAA) |
-| Silver text | #B8BDC8 | Secondary text, credit lines (9.6:1) |
+| Black | #0C0C0C | Ground, lightly grained |
+| White | #F2F2F2 | Titles, the poster portrait's highlights |
+| Grey | #5A5A5A | Poster mid tone (graphics only, never text) |
+| Silver | #A5A5A5 | Secondary text, credit line (8.3:1 on black) |
+| Acid | #D6FF3B | The accent: name band, poet name, meter, quote tiles, icons (17:1 on black) |
 
-- **Portrait:** Sristy's photo as a 3-tone linocut (ivory / slate / midnight) with brush-torn edges. Source crop: `v3/tools/portrait_crop.png`.
-- **Seal:** hand-carved crimson square with a microphone (Seal D). No Bangla glyph.
-- **Type:** Atma SemiBold (Bangla titles), Hind Siliguri (Bangla body), Spectral Light (Latin logotype "Poetic Echo").
-- **Channel graphics show only the name** (portrait + seal + "Poetic Echo"): no tagline, no posting time (Sristy, Dec 6).
+- **Portrait:** Sristy's photo as a flat 3-tone poster (black / grey / white), right edge fading to black. Source: `v4/tools/portrait_crop.png`.
+- **Logo:** the acid band with **POETIC ECHO** in black Space Grotesk Bold. Profile picture = poster portrait with the band across it.
+- **Type:** Anek Bangla Condensed (wght 750, wdth 75) for Bangla titles · Hind Siliguri for Bangla body · Space Grotesk for Latin.
+- **Motion:** slow 6% push-in on the portrait, a voice-reactive acid meter under the poet name, end card where the band wipes in (1.5 s, motif_end). No particles, glows or waveforms.
+- **Rules:** no "পর্ব"; in-copyright poems get title, poet and credit only (no lines on screen or in captions); text inside the central 1080×1440 on 9:16, bottom 320 px clear.
 
-## v3 files
-| Folder | Contents |
+## v4 files
+| Path | Contents |
 |---|---|
-| `v3/shared/` | profile_picture_800.png, logo_horizontal.png, seal_mic_1000.png |
-| `v3/youtube/` | profile_800x800, banner_2560x1440 (safe area 1546×423 centred), watermark_150x150, end_screen_bg_1920x1080, end_screen_layout_guide |
-| `v3/facebook/` | profile_720x720, cover_1640x624 (content kept in the centre 1100 px for mobile) |
-| `v3/instagram/` | profile_320, highlight covers (আবৃত্তি, প্রেম, দেশ, অনুরোধ, নতুন), sample quote post 1080×1350 |
-| `v3/templates/` | sample Reel/Shorts cover 1080×1920, sample thumbnail 1280×720 |
-| `v3/video/` | endcard_9x16.mp4, endcard_16x9.mp4 (seal stamps in, 1.5 s, motif_end), sample title card (2 s, motif_open) |
-| `v3/tools/` | `brand_v3.py` (all templates), `ink_profile.py` (linocut, seal, brush) |
+| `v4/instagram/` | profile_picture_1080.png · highlight covers (আবৃত্তি, প্রেম, দেশ, অনুরোধ, নতুন) |
+| `v4/templates/` | quote post 1080×1350 · "নতুন কবিতা" story 1080×1920 · sample thumbnail 1280×720 |
+| `v4/tools/brand_v4.py` | profile(), highlight_cover(), cover(), thumb(), quote_post(), story_new(), reel(audio_wav, title, poet, out), end_card() |
+| `<poem>/reel_v4.mp4`, `<poem>/cover_v4.jpg` | Remade full reels (original audio, new visuals): mone-thakbe, akashlina, keu-kotha-rakheni |
 
 ```
-cd anywhere && python3 -c "import sys; sys.path.insert(0,'brand/v3/tools'); import brand_v3 as b; b.cover('বনলতা সেন','জীবনানন্দ দাশ', line='…', art='art.png').convert('RGB').save('cover.jpg')"
+PE_FONTS=brand/v4/fonts PE_AUDIO=brand/audio python3 -c "import sys; sys.path.insert(0,'brand/v4/tools'); import brand_v4 as b; b.reel('poem.wav','বনলতা সেন','জীবনানন্দ দাশ','reel.mp4'); b.cover('বনলতা সেন','জীবনানন্দ দাশ','cover.jpg')"
 ```
-Output goes to `./build`. `line=` (a hook line) is for public-domain poems only. `art=` is a transparent PNG of the poem's illustration in ivory (and optionally crimson) on transparent background; without it a placeholder brush moon is used.
