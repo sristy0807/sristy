@@ -45,7 +45,7 @@
           ${g.tags?.length ? `<ul class="tags">${g.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
           ${g.controls ? `<p class="controls">${esc(g.controls)}</p>` : ''}
           <div class="actions">
-            ${playHref(g) ? `<a class="btn primary" href="${esc(playHref(g))}">Play ${esc(g.title)}</a>` : ''}
+            ${playHref(g) ? `<a class="btn primary" href="${esc(playHref(g))}">${esc(g.cta || 'Play')} ${esc(g.title)}</a>` : ''}
             ${safeUrl(g.source) ? `<a class="btn" href="${esc(safeUrl(g.source))}">View source</a>` : ''}
           </div>
         </div>`;

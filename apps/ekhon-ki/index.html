@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>এখন কী?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, decisive personal work assistant — one next move, every agent in view.
+   IDEA: a metro map — life areas are lines, projects are stations, agents are trains running on them.
+   PICTURE: the live "next 3" departure board; agent lanes with their jobs; area lines.
+   COLOUR and TYPE: white + black, line colours blue/amber/red/green/violet; Figtree 800 + Hind Siliguri.
+   LAYOUT: one column up to 1000px, thick top rule, sticky tab row, floating add button on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mut:light-dark(#5d636c,#9aa3ad);--line:light-dark(#e4e6ea,#262b33);--card:light-dark(#fff,#151a21);--soft:light-dark(#f4f5f7,#1b2129);--red:#e4002b;--blue:#0a5cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Figtree","Hind Siliguri",system-ui,sans-serif;overflow-x:clip;border-top:6px solid var(--ink)}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);padding:0 14px;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}button.ghost{border-color:var(--line)}button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;width:100%}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:16px 0 6px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px;justify-content:space-between}
+header h1{font-size:clamp(30px,6vw,44px);font-weight:800}
+header p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.wip{display:flex;gap:6px;align-items:center;font-weight:600;font-size:15px}
+.wip i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--ink);display:inline-block}.wip i.on{background:var(--ink)}.wip i.over{background:var(--red);border-color:var(--red)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;padding:12px 12px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+nav a .n{display:inline-block;min-width:20px;margin-inline-start:4px;padding:0 6px;border-radius:9px;background:var(--red);color:#fff;font-size:13px;text-align:center}
+#status{font-size:13px;color:var(--mut);padding:6px 0;min-height:8px}
+.hr{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.scorechip{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:22px;padding:4px 12px}
+.scorechip b{font:800 18px Figtree}.scorechip .lv{background:var(--ink);color:var(--bg);border-radius:12px;padding:0 8px;font-size:13px}
+#gate{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;place-items:center;padding:24px;border-top:6px solid var(--ink)}
+#gate[hidden]{display:none}
+#gate .card{max-width:440px;width:100%;display:grid;gap:14px}
+#gate h1{font-size:clamp(36px,9vw,52px);font-weight:800}
+#gate .g{display:flex;gap:10px;align-items:center;justify-content:center;min-height:52px;font-size:17px}
+#gate .g svg{width:20px;height:20px}
+</style>
+<div class="wrap"><header>
+  <div><h1>এখন কী?</h1><p>আপনার কাজ, প্রজেক্ট আর সব AI এজেন্ট এক জায়গায়</p></div>
+  <div class="hr"><a href="#review" class="scorechip" id="score" title="এই সপ্তাহের নম্বর"></a><div class="wip" id="wip" title="একসাথে সক্রিয় প্রজেক্ট (সীমা ৩)"></div></div>
+</header></div>
+<div id="gate" hidden></div>
+<nav><div class="wrap" id="tabs">
+  <a href="#now">এখন</a><a href="#tasks">কাজ</a><a href="#agents">এজেন্ট</a><a href="#projects">প্রজেক্ট</a><a href="#review">রিভিউ</a><a href="#settings">সেটিংস</a>
+</div></nav>
+<div class="wrap"><div id="status">লোড হচ্ছে…</div></div>
+
+<style>
+main{padding-bottom:96px}
+.sec{margin:16px 0 26px}.sec>h2{font-size:22px;font-weight:800;margin-bottom:10px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--soft);margin-bottom:8px;font-size:15px}
+.alert b.d{flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);margin-top:7px}
+.alert a,td a{color:inherit;font-weight:600}
+.ctx{display:flex;flex-wrap:wrap;gap:12px 22px;margin:12px 0}
+.ctx fieldset{border:0;padding:0;margin:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ctx legend{float:left;font-size:13px;color:var(--mut);margin-inline-end:6px;padding-top:12px}
+.chip{border:1.5px solid var(--line);border-radius:22px;padding:0 14px;min-height:40px;font-weight:600;background:var(--card)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-inline-end:6px}
+.board{display:grid;gap:10px}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px;border:1.5px solid var(--line);border-left:10px solid var(--c);border-radius:14px;background:var(--card)}
+.task .rank{font:800 34px/1 Figtree,sans-serif;color:var(--c)}
+.task .tp{font-size:13px;color:var(--mut);font-weight:600}
+.task h3{font-size:19px;font-weight:700;margin:2px 0 4px}
+.task .wy{font-size:14px;color:var(--mut);margin:0 0 6px}
+.why{display:flex;flex-wrap:wrap;gap:6px}.why span{font-size:13px;padding:2px 9px;border-radius:12px;background:var(--soft)}
+.meter{height:6px;border-radius:3px;background:var(--soft);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--c)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(72px,auto));gap:6px;align-items:center}.acts .sc{grid-column:1/-1;font:800 22px Figtree;text-align:center}.acts .sc small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.jit{grid-column:2/-1;background:var(--soft);border-radius:10px;padding:10px;font-size:14px;display:grid;gap:8px}
+@media(max-width:600px){.task{grid-template-columns:30px minmax(0,1fr)}.task .rank{font-size:26px}.acts{grid-column:1/-1;display:flex;flex-wrap:wrap}.acts .sc{margin-inline-end:auto}.jit{grid-column:1/-1}}
+.empty{padding:22px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mut);text-align:center}
+.box{border:1.5px solid var(--ink);border-radius:14px;padding:14px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.box ol{margin:10px 0 0;padding-inline-start:22px}.box li{margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+.fab{position:fixed;right:max(4vw,16px);bottom:18px;z-index:8;min-height:56px;padding:0 22px;border-radius:28px;background:var(--ink);color:var(--bg);font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+</style>
+<main class="wrap" id="view"></main>
+<button class="fab" data-act="newtask" aria-label="নতুন কাজ">+ নতুন কাজ</button>
+
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.metro{margin:0 0 22px}
+.metro h3{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;margin-bottom:8px}
+.metro h3::after{content:"";flex:1;height:8px;border-radius:4px;background:var(--c)}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.st{text-align:start;display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-weight:400}
+.dot{width:18px;height:18px;border-radius:50%;border:4px solid var(--c);margin-top:3px;background:var(--c)}
+.dot.decide{background:var(--card);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 10px var(--c)}
+.dot.paused,.dot.parked{background:var(--card)}.dot.parked{border-style:dashed}
+.dot.done{background:var(--ink);border-color:var(--ink)}.dot.dropped{background:var(--card);border-color:var(--line)}
+.st b{display:block;font-size:16px;line-height:1.25}.st small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;background:var(--soft);margin-top:4px}
+.pill.z{background:var(--red);color:#fff}.pill.live{background:#00a05a;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:-4px 0 16px}.legend span{display:flex;gap:6px;align-items:center}.legend .dot{width:14px;height:14px;margin:0;border-width:3px;--c:var(--ink)}
+.ahead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border-radius:14px;border:1.5px solid var(--line);border-top:8px solid var(--c);margin-bottom:14px}
+.ahead .av{width:48px;height:48px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;font:800 20px Figtree}
+.ahead h2{font-size:22px;font-weight:800}
+.stats{display:flex;gap:18px;flex-wrap:wrap}.stats b{display:block;font:800 24px Figtree}.stats span{font-size:13px;color:var(--mut)}
+@media(max-width:600px){.ahead{grid-template-columns:auto minmax(0,1fr)}.ahead .stats{grid-column:1/-1}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1.5px solid var(--ink);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:10px 6px;vertical-align:top}
+td .nm{font-weight:700}td.nw{white-space:nowrap}
+.tl{list-style:none;padding:0;margin:8px 0}.tl li{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.tl li .tx{flex:1;text-align:start;background:none;border:0;padding:0;min-height:auto;font-weight:400}.tl li .tx small{display:block;color:var(--mut);font-size:13px}.tl li.dn .tx b{text-decoration:line-through;color:var(--mut)}
+.tl li i.c{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.bars .r{display:grid;grid-template-columns:90px minmax(0,1fr) 34px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bars .b{height:12px;border-radius:6px;background:var(--soft)}.bars .b i{display:block;height:100%;border-radius:6px;background:var(--c)}
+.rv{border:1.5px solid var(--line);border-left:10px solid var(--c);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card)}
+.rv h3{font-size:19px;font-weight:800}.rv dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 10px;margin:10px 0;font-size:15px}.rv dt{color:var(--mut)}.rv dd{margin:0}
+@media(max-width:600px){.rv dl{grid-template-columns:1fr}.rv dt{margin-top:6px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#modal .box2{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px max(4vw,16px) 28px;border-top:6px solid var(--c,var(--ink))}
+@media(min-width:760px){#modal{align-items:center}#modal .box2{border-radius:18px}}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fg .w{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+label.q{font-size:16px;color:var(--ink);font-weight:700}label.q small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+textarea{min-height:64px;resize:vertical}
+.err{color:var(--red);font-weight:600;font-size:14px;min-height:20px}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sug button{min-height:34px;font-size:13px;border-color:var(--line);font-weight:500;border-radius:16px}
+details.more{border-top:1.5px solid var(--line);padding-top:10px}details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;display:none;max-width:90vw}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;font-weight:400;text-align:start;width:100%;min-height:auto}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);margin-top:3px}.opt[aria-pressed=true] i{background:var(--ink)}
+.grade{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:16px;border:1.5px solid var(--ink);border-radius:16px;margin-bottom:14px}
+.grade .big{font:800 64px/1 Figtree;min-width:84px;text-align:center}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:90px;margin:8px 0 2px}
+.days div{background:var(--soft);border-radius:6px 6px 0 0;position:relative;min-height:4px}.days div i{position:absolute;inset:auto 0 0 0;background:var(--ink);border-radius:6px 6px 0 0}
+.dl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut);text-align:center}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}.badge.on{border-color:var(--ink);font-weight:700}.badge.off{color:var(--mut);border-style:dashed}
+.brk{list-style:none;padding:0;margin:8px 0}.brk li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}.brk li b.neg{color:var(--red)}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div class="box2" id="mbox"></div></div>
+<div id="toast" role="status"></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AREA={career:['ক্যারিয়ার','#0a5cff'],income:['আয়','#e89a00'],creative:['সৃজন','#e6261f'],work:['অফিস','#00a05a'],learning:['শেখা','#7b3fe4'],life:['জীবন','#7d848e']};
+const ST={active:'চলছে',decide:'সিদ্ধান্ত বাকি',paused:'বিরতি',parked:'আইডিয়া ব্যাংক',done:'শেষ',dropped:'বাদ'};
+const STOP=['paused','parked','dropped','done'];
+const KIND={claude:'Claude',chatgpt:'ChatGPT',gemini:'Gemini',copilot:'Copilot',local:'লোকাল LLM',human:'সহকর্মী',other:'অন্যান্য'};
+const COLORS=['#d4622b','#10a37f','#4285f4','#7b3fe4','#00a05a','#e6261f','#7d848e'];
+const EN={low:'কম',mid:'মাঝারি',high:'বেশি'},EV={low:1,mid:2,high:3};
+const SRV='Claude Code Remote',LOCAL='host:ekhonki-llm';
+const DEF_SET={provider:'claude',study:'B',intake:'random',clarity:true,research:false};
+const WEB=location.hostname.endsWith('github.io')||new URLSearchParams(location.search).has('web');
+const S={P:[],T:[],L:[],A:[],J:[],M:[],user:null,set:Object.assign({},DEF_SET),autos:null,autosAt:null,autosLive:false,autosErr:null,autosBusy:false,
+  db:null,mcp:null,sample:null,providers:[],hasBridge:false,ctx:load('ctx',{min:60,energy:'mid',device:'pc'}),w:{I:.35,U:.25,M:.2,F:.15,A:.05},
+  all:false,ai:null,aiBusy:false,filter:'active',agent:'all',tf:'mine',q:'',loaded:{p:false,t:false},confirm:null,jit:null,openAt:0};
+function load(k,d){try{const v=JSON.parse(localStorage.getItem('ek_'+k));return v??d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem('ek_'+k,JSON.stringify(v))}catch(e){}}
+const z=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+const today=()=>ymd(new Date());
+const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return ymd(d)};
+const daysTo=s=>{if(!s)return null;const[y,m,d]=String(s).split('-').map(Number);if(!y)return null;const b=new Date();b.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-b)/864e5)};
+const ago=ts=>{if(!ts)return 'কখনো না';const d=Math.floor((Date.now()-ts)/864e5);return d<=0?'আজ':d===1?'গতকাল':d+' দিন আগে'};
+const dhaka=iso=>{if(!iso)return '—';try{return new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return iso}};
+const P=id=>S.P.find(p=>p.id===id);
+const AG=id=>S.A.find(a=>a.id===id);
+const area=p=>AREA[p&&p.area]||AREA.life;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const opts=(o,cur)=>Object.entries(o).map(([k,l])=>`<option value="${esc(k)}" ${String(k)===String(cur)?'selected':''}>${esc(l)}</option>`).join('');
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+
+/* ---------- writes ---------- */
+async function setDoc(path,data){if(!S.db){toast('ডেটাবেস সংযোগ নেই');return false}try{await S.db.doc(path).set(data);return true}catch(e){toast('সেভ হয়নি ('+(e&&e.code||'error')+')');return false}}
+async function upd(path,data){if(!S.db){toast('ডেটাবেস সংযোগ নেই');return false}try{await S.db.doc(path).update(data);return true}catch(e){toast('সেভ হয়নি ('+(e&&e.code||'error')+')');return false}}
+async function del(path){if(!S.db)return;try{await S.db.doc(path).delete()}catch(e){toast('মোছা যায়নি')}}
+function log(type,o){return setDoc('log/'+uid(),Object.assign({ts:Date.now(),type,ctx:S.ctx,study:S.set.study},o))}
+function saveSet(p){S.set=Object.assign({},S.set,p);setDoc('meta/settings',S.set);render()}
+
+/* ---------- ranker ---------- */
+function pool(){
+  const c=S.ctx,out=[];
+  for(const t of S.T){
+    if(t.status==='done'||t.status==='dropped')continue;
+    if(t.snooze&&t.snooze>today())continue;
+    const p=P(t.project);
+    const ok=t.kind==='review'?(!p||p.status==='active'||p.status==='decide'):p&&(p.status==='active'||(t.kind==='decide'&&p.status==='decide'));
+    if(!ok)continue;
+    if(t.device==='pc'&&c.device==='mobile')continue;
+    if((+t.est||30)>c.min*1.5)continue;
+    out.push({t,p});
+  }
+  return out;
+}
+function rank(){
+  const c=S.ctx;
+  return pool().map(({t,p})=>{
+    const why=[],est=+t.est||30;
+    const I=(+t.impact||+(p&&p.impact)||3)/5;if(I>=.8)why.push('বড় প্রভাব');
+    let U=.15;const d=daysTo(t.due),pd=daysTo(p&&p.deadline),soft=t.dkind==='soft';
+    if(d!==null){U=d<=0?1:d<=1?.9:d<=3?.7:d<=7?.45:.25;if(soft)U*=.6;why.push((d<0?(-d)+' দিন পেরিয়ে গেছে':d===0?'আজই ডেডলাইন':'ডেডলাইন '+d+' দিনে')+(soft?' (নমনীয়)':''))}
+    else if(pd!==null&&pd<=14){U=.4;why.push('প্রজেক্ট ডেডলাইন '+pd+' দিনে')}
+    if(t.kind==='decide'){U=Math.max(U,.6);why.push('সিদ্ধান্ত ঝুলে আছে')}
+    if(t.kind==='review'){U=Math.max(U,.55);why.push((AG(t.source)||{}).name?((AG(t.source)).name+' অপেক্ষা করছে'):'এজেন্ট অপেক্ষা করছে')}
+    const last=Math.max((p&&p.touched)||0,t.touched||0),pdays=(Date.now()-last)/864e5;
+    const M=t.status==='doing'?1:pdays<=2?.85:pdays<=7?.5:.2;
+    if(t.status==='doing')why.push('শুরু করা আছে');else if(M>=.85)why.push('মোমেন্টাম চলছে');
+    const eF=EV[t.energy||'mid']<=EV[c.energy]?1:.35,tF=est<=c.min?1:.5,F=eF*tF;
+    if(F===1)why.push(est+' মিনিটে হবে');else if(eF<1)why.push('এনার্জি বেশি লাগবে');else why.push('সময় একটু বেশি লাগবে');
+    if(t.ifthen)why.push('শুরুর পরিকল্পনা আছে');
+    const age=(Date.now()-(t.created||Date.now()))/864e5,A=age>14?1:age>7?.5:0;if(A===1)why.push('অনেকদিন পড়ে আছে');
+    const W=S.w;return{t,p,s:W.I*I+W.U*U+W.M*M+W.F*F+W.A*A,why};
+  }).sort((a,b)=>b.s-a.s);
+}
+
+/* ---------- agents & jobs ---------- */
+function autoProjects(a){const hay=((a.name||'')+' '+(a.text||'')).toLowerCase();return S.P.filter(p=>(p.keys||[]).some(k=>k&&hay.includes(String(k).toLowerCase())))}
+const DOW=['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি'];
+function sched(a){
+  if(a.once&&!a.cron)return 'একবার · '+dhaka(a.once);
+  const raw=String(a.cron||'').replace(/^CRON_TZ=\S+\s+/,'');const f=raw.split(/\s+/);
+  if(f.length===5&&f[2]==='*'&&f[3]==='*'&&/^\d+$/.test(f[0])&&/^\d+$/.test(f[1])){const tm=z(f[1])+':'+z(f[0]);if(f[4]==='*')return 'প্রতিদিন '+tm;if(/^\d$/.test(f[4]))return 'প্রতি '+DOW[+f[4]%7]+'বার '+tm}
+  return raw||'—';
+}
+function liveAgent(){return S.A.find(a=>a.kind==='claude'&&a.mode==='live')}
+function jobsOf(aid){
+  const a=AG(aid),out=[];if(!a)return out;
+  if(a.kind==='claude'&&a.mode==='live')for(const t of S.autos||[])out.push(Object.assign({},t,{agent:aid,live:true,projects:autoProjects(t),when:sched(t)}));
+  for(const j of S.J)if(j.agent===aid){const p=P(j.project);out.push({id:j.id,name:j.name,agent:aid,live:false,enabled:j.enabled!==false,when:j.schedule||'—',projects:p?[p]:[],note:j.note||''})}
+  return out;
+}
+const allJobs=()=>S.A.flatMap(a=>jobsOf(a.id));
+function jobFlag(j){
+  if(!j.enabled)return null;
+  if(!j.projects.length)return{k:'orphan',t:'কোনো প্রজেক্টে নেই'};
+  if(j.projects.some(p=>p.status==='active'))return null;
+  if(j.projects.some(p=>p.status==='decide'))return{k:'decide',t:'প্রজেক্টের সিদ্ধান্ত বাকি, অথচ চলছে'};
+  return{k:'zombie',t:'প্রজেক্ট বন্ধ, অথচ চলছে'};
+}
+const badJobs=()=>allJobs().filter(j=>{const f=jobFlag(j);return f&&f.k!=='orphan'});
+const reviews=aid=>S.T.filter(t=>t.kind==='review'&&t.status!=='done'&&t.status!=='dropped'&&(!aid||aid==='all'||t.source===aid));
+function slim(t){const ds=t.derived_state||{};return{id:t.id,name:t.name||'',cron:t.cron_expression||'',once:t.run_once_at||'',enabled:!!t.enabled,next:t.next_run_at||'',last:(t.last_run&&t.last_run.status||'').replace('ROUTINE_RUN_STATUS_',''),lastAt:t.last_run&&t.last_run.fired_at||'',ended:t.ended_reason||'',text:String(ds.prompt||'').slice(0,300)}}
+async function loadAutos(force){
+  if(!S.mcp||!liveAgent()){render();return}
+  S.autosBusy=true;render();
+  try{
+    const r=await S.mcp.callTool(SRV,'list_triggers',{limit:100},{cache:{staleTime:60000,gcTime:600000,refresh:!!force}});
+    const pl=r.payload||{},list=Array.isArray(pl.data)?pl.data:[];
+    S.autos=list.map(slim);S.autosAt=(r.cache&&r.cache.storedAt)||Date.now();S.autosLive=true;S.autosErr=null;
+    const snap=JSON.stringify(S.autos);if(snap!==S.lastSnap){S.lastSnap=snap;setDoc('meta/autos',{at:S.autosAt,items:S.autos})}
+  }catch(e){S.autosErr=e&&e.code||'error'}
+  S.autosBusy=false;render();
+}
+async function toggleJob(j,on){
+  if(!on&&jobFlag(j))habit(5,'অপ্রয়োজনীয় এজেন্ট-কাজ বন্ধ: '+j.name);
+  if(!j.live){await upd('jobs/'+j.id,{enabled:on});log('automation',{job:j.id,agent:j.agent,enabled:on,text:(on?'চালু: ':'pause: ')+j.name});toast(on?'চালু':'বন্ধ');return}
+  try{
+    await S.mcp.callTool(SRV,'update_trigger',{trigger_id:j.id,enabled:on},{cache:false});
+    toast(on?'আবার চালু হলো':'বন্ধ (pause) করা হলো');
+    log('automation',{job:j.id,agent:j.agent,enabled:on,text:(on?'চালু: ':'pause: ')+j.name});
+    try{await S.mcp.invalidate(SRV,'list_triggers')}catch(e){}
+    loadAutos(true);
+  }catch(e){toast(e&&e.code==='approval_required'?'অনুমতি লাগবে — claude.ai-তে খুলে Allow দিন':'হয়নি ('+(e&&e.code||'error')+')');loadAutos(true)}
+}
+
+/* ---------- AI layer: Claude built-in or any provider via local bridge ---------- */
+function aiPrompt(){
+  const c=S.ctx,cand=rank().slice(0,8);
+  const act=S.P.filter(p=>p.status==='active').map(p=>`- ${p.name}: goal ${p.goal||'-'}`).join('\n');
+  const rows=cand.map(r=>`${r.t.id} | ${r.p?r.p.name:'-'} | ${r.t.title} | why: ${r.t.why||'-'} | ${r.t.est||30}min | energy ${r.t.energy||'mid'} | due ${r.t.due||'-'}${r.t.dkind?' ('+r.t.dkind+')':''} | rule ${Math.round(r.s*100)}`).join('\n');
+  return{cand,text:`You are a calm, practical work coach for one knowledge worker juggling many projects and AI agents.
+Right now: ${c.min} minutes, energy ${c.energy}, device ${c.device}.
+Active projects and goals:
+${act}
+Candidate tasks (id | project | title | why | estimate | energy | due | rule score):
+${rows}
+Pick the best 3 for right now. Weigh each task's stated "why" (real payoff) above mere urgency; respect time and energy. You may disagree with the rule score.
+Reply with ONLY JSON: {"picks":[{"id":"<task id>","reason_bn":"<one short Bangla sentence>"}],"note_bn":"<one short Bangla sentence>"}`};
+}
+function parseJ(s){if(s&&typeof s==='object')return s;const m=String(s||'').match(/\{[\s\S]*\}/);try{return JSON.parse(m?m[0]:s)}catch(e){return null}}
+function provName(id){if(id==='claude')return 'Claude';const p=S.providers.find(x=>x.id===id);return p?p.name:id}
+async function askAI(){
+  const q=aiPrompt();if(!q.cand.length){toast('এই সময়/এনার্জিতে কোনো কাজ নেই');return}
+  const prov=S.set.provider||'claude';S.aiBusy=true;S.ai=null;render();const t0=performance.now();
+  try{
+    let j;
+    if(prov==='claude'){
+      if(!S.sample)throw{code:'unavailable'};
+      try{j=await S.sample.json(q.text,{modelTier:'quick'})}catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'))throw e;const r=await S.sample(q.text,{modelTier:'quick'});j=parseJ(r.text)}
+    }else{
+      const r=await S.mcp.callTool(LOCAL,'rank',{prompt:q.text,provider:prov},{cache:false});
+      j=parseJ(r.payload&&(r.payload.text||r.payload));
+    }
+    if(!j||!Array.isArray(j.picks))throw{code:'bad_answer'};
+    const ms=Math.round(performance.now()-t0);
+    S.ai={prov,ms,picks:j.picks.filter(p=>S.T.some(t=>t.id===p.id)).slice(0,3),note:j.note_bn||''};
+    log('ai',{method:prov,ms,picks:S.ai.picks.map(p=>p.id),rule:q.cand.slice(0,3).map(r=>r.t.id)});
+  }catch(e){S.ai={err:e&&e.code||'error',prov}}
+  S.aiBusy=false;render();
+}
+
+/* ---------- task actions ---------- */
+async function taskAct(a,id,rk,o){
+  const t=S.T.find(x=>x.id===id);if(!t)return;const now=Date.now(),src=S.ai&&S.ai.picks&&S.ai.picks.some(p=>p.id===id)?S.ai.prov:(S.set.study==='A'?'list':'rule');
+  if(a==='start'){await upd('tasks/'+id,{status:'doing',touched:now,started_at:t.started_at||now});log('start',{task:id,project:t.project,rank:+rk||null,src,sinceOpen:now-S.openAt})}
+  if(a==='done'){const m=marksFor(t,o&&o.met,o&&o.q);await upd('tasks/'+id,{status:'done',done_at:now,touched:now,marks:m});log('done',{task:id,project:t.project,area:(P(t.project)||{}).area||'',kind:t.kind||'task',rank:+rk||null,src,intake:t.intake&&t.intake.set||null,met:m.met,q:m.q,pts:m.total,mins:t.started_at?Math.round((now-t.started_at)/60000):null});
+    await setDoc('marks/'+uid(),{ts:now,pts:m.total,kind:'task',task:id,label:t.title,parts:m.parts});const wk=weekStats();toast('+'+m.total+' নম্বর · এই সপ্তাহে '+wk.total+(wk.grade!=='—'?' · গ্রেড '+wk.grade:''))}
+  if(a==='later'){const n=(t.snoozes||0)+1;await upd('tasks/'+id,{snooze:tomorrow(),snoozes:n});log('snooze',{task:id,project:t.project,rank:+rk||null,n})}
+  if(a==='undo')await upd('tasks/'+id,{status:'todo'});
+  if(a==='del'){await del('tasks/'+id);log('delete',{task:id})}
+  if(t.project&&(a==='start'||a==='done'))upd('projects/'+t.project,{touched:now});
+}
+
+/* ---------- gamification: marks for doing work properly ---------- */
+function marksFor(t,met,q){
+  const p=P(t.project),parts=[],add=(l,v)=>{if(v)parts.push([l,v])},now=Date.now();
+  add('কাজ শেষ',10);
+  if(t.why)add('কেন জানা ছিল',5);
+  if(met==='yes')add(t.done_when?'যেমন ঠিক করেছিলেন তেমন হয়েছে':'ঠিকমতো শেষ',10);else if(met==='part')add('আংশিক হয়েছে',4);
+  if(q)add('মান '+q+'/৫',q*2);
+  if(t.due){const d=daysTo(t.due);add(d>=0?'সময়মতো':'দেরিতে (০)',d>=0?5:0)}
+  if((+t.impact||+(p&&p.impact)||3)>=4)add('গুরুত্বপূর্ণ কাজ',5);
+  if(t.started_at&&now-t.started_at<=(+t.est||30)*90000&&new Date(t.started_at).toDateString()===new Date().toDateString())add('এক বসায় শেষ',3);
+  if(t.kind==='review')add('এজেন্টকে আটকে রাখেননি',3);
+  const sn=Math.min(3,t.snoozes||0);if(sn)add(sn+' বার পিছিয়েছে',-2*sn);
+  return{total:Math.max(0,parts.reduce((s,x)=>s+x[1],0)),parts,met:met||null,q:q||null};
+}
+function habit(pts,label){setDoc('marks/'+uid(),{ts:Date.now(),pts,kind:'habit',label});toast('+'+pts+' নম্বর · '+label)}
+const dayKey=ts=>ymd(new Date(ts));
+function weekStats(){
+  const wk=Date.now()-7*864e5,M=S.M.filter(m=>m.ts>wk),tm=M.filter(m=>m.kind==='task');
+  const total=M.reduce((s,m)=>s+(+m.pts||0),0),avg=tm.length?tm.reduce((s,m)=>s+(+m.pts||0),0)/tm.length:0;
+  const grade=tm.length<3?'—':avg>=35?'A+':avg>=28?'A':avg>=22?'B':avg>=15?'C':'D';
+  return{total,avg,grade,n:tm.length};
+}
+function lifetime(){return S.M.reduce((s,m)=>s+(+m.pts||0),0)}
+function level(){const t=lifetime(),l=Math.floor(Math.sqrt(t/40))+1;return{l,next:40*l*l,t}}
+function streak(){
+  const good=new Set(S.M.filter(m=>m.kind==='task'&&(+m.pts||0)>=20).map(m=>dayKey(m.ts)));
+  const d=new Date();if(!good.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;
+  while(good.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n;
+}
+function badges(){
+  const tasksDone=S.M.filter(m=>m.kind==='task'),imp=tasksDone.filter(m=>(m.parts||[]).some(x=>x[0]==='গুরুত্বপূর্ণ কাজ')).length;
+  return[
+    ['প্রথম ১০ নম্বর',lifetime()>=10],
+    ['৩ দিনের ধারা',streak()>=3],['৭ দিনের ধারা',streak()>=7],
+    ['ক্যাপসুল লিখে থামানো',S.M.some(m=>/ক্যাপসুল/.test(m.label||''))],
+    ['১০টি গুরুত্বপূর্ণ কাজ',imp>=10],
+    ['সব সিদ্ধান্ত নেওয়া',S.loaded.p&&S.P.length>0&&!S.P.some(p=>p.status==='decide')],
+    ['বন্ধ প্রজেক্টে এজেন্ট শূন্য',S.A.length>0&&badJobs().length===0]];
+}
+function openDone(id,rk){
+  const t=S.T.find(x=>x.id===id);if(!t)return;
+  modal(`<div id="df" data-id="${esc(id)}" data-r="${esc(rk||'')}"><div class="row" style="justify-content:space-between"><h2 style="font-size:22px">শেষ! কেমন হলো?</h2><button type="button" class="ghost" data-act="close" aria-label="বন্ধ">✕</button></div>
+   <p style="margin:8px 0 4px"><b>${esc(t.title)}</b></p>
+   <p class="mut">${t.done_when?'ঠিক করেছিলেন: “'+esc(t.done_when)+'” — হয়েছে?':'কাজটা কি ঠিকমতো শেষ হয়েছে?'}</p>
+   <div class="row">${[['yes',t.done_when?'হ্যাঁ':'পুরোপুরি'],['part',t.done_when?'আংশিক':'মোটামুটি'],['no',t.done_when?'না':'তাড়াহুড়োয়']].map(([v,l])=>`<button class="chip" data-met="${v}">${l}</button>`).join('')}</div>
+   <p class="mut" style="margin-top:14px">কাজের মান কেমন হয়েছে? (১ = কোনোমতে, ৫ = খুব ভালো)</p>
+   <div class="row">${[1,2,3,4,5].map(n=>`<button class="chip" data-q="${n}">${n}</button>`).join('')}</div>
+   <p class="mut" style="margin-top:14px">নম্বর আসে কাজটা ঠিকমতো করার জন্য: কেন জানা, যেমন ঠিক করেছিলেন তেমন শেষ করা, মান, সময়মতো, গুরুত্ব, এক বসায় শেষ। বারবার পেছালে নম্বর কাটে।</p>
+   <div class="row" style="margin-top:10px"><button class="pri" data-finish="score" style="flex:1">নম্বর নিন</button><button class="ghost" data-finish="skip">শুধু শেষ</button></div></div>`,area(P(t.project))[1]);
+}
+function vScore(){
+  const w=weekStats(),lv=level(),sk=streak(),days=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=ymd(d);days.push([k,S.M.filter(m=>dayKey(m.ts)===k).reduce((s,m)=>s+(+m.pts||0),0),d])}
+  const mx=Math.max(20,...days.map(x=>x[1]));
+  const recent=S.M.slice().sort((a,b)=>b.ts-a.ts).slice(0,6);
+  const openT=S.T.filter(t=>t.status!=='done'&&t.status!=='dropped'),noWhy=openT.filter(t=>!t.why).length,noDone=openT.filter(t=>!t.done_when).length;
+  const tips=[];
+  if(noWhy)tips.push(`${noWhy}টি কাজে “কেন” নেই — লিখলে প্রতিটায় +৫, আর এখনই যোগ করলে +২`);
+  if(noDone>3)tips.push(`“শেষ মানে কী” লেখা কাজে সবচেয়ে বেশি নম্বর (+১০) পাওয়া যায়`);
+  if(badJobs().length)tips.push(`বন্ধ প্রজেক্টে ${badJobs().length}টি এজেন্ট-কাজ চলছে — বন্ধ করলে প্রতিটায় +৫`);
+  if(S.P.some(p=>p.status==='decide'))tips.push('প্রতিটা প্রজেক্টের সিদ্ধান্তে +৩');
+  return `<section class="sec"><h2>আপনার নম্বর</h2>
+   <div class="grade"><div class="big">${esc(w.grade)}</div><div><b style="font-size:20px">এই সপ্তাহে ${w.total} নম্বর</b><br><span class="mut">${w.n}টি কাজ, গড় ${w.n?Math.round(w.avg):0} নম্বর${w.n<3?' · গ্রেড পেতে অন্তত ৩টি কাজ লাগবে':''}</span><br>
+    <span>লেভেল ${lv.l} · মোট ${lv.t} · পরের লেভেল ${lv.next}-এ</span><br><span>${sk?sk+' দিনের ধারা চলছে':'আজ ২০+ নম্বরের একটা কাজ শেষ করলে ধারা শুরু'}</span></div></div>
+   <div class="days" aria-label="গত ৭ দিনের নম্বর">${days.map(([k,v])=>`<div title="${k}: ${v}" style="height:100%"><i style="height:${v/mx*100}%"></i></div>`).join('')}</div>
+   <div class="dl">${days.map(([k,v,d])=>`<span>${DOW[d.getDay()]}<br><b>${v}</b></span>`).join('')}</div>
+   ${tips.length?`<div class="box"><b>নম্বর বাড়ানোর উপায়</b><ul style="margin:6px 0 0;padding-inline-start:20px">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+   <h3 style="font-size:17px;margin:16px 0 8px">ব্যাজ</h3><div class="badges">${badges().map(([l,on])=>`<span class="badge ${on?'on':'off'}">${esc(l)}</span>`).join('')}</div>
+   <h3 style="font-size:17px;margin:16px 0 4px">সাম্প্রতিক নম্বর</h3>
+   ${recent.length?recent.map(m=>`<details><summary style="min-height:40px;display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>${esc(m.label||'')}</span><b>+${+m.pts||0}</b></summary>${m.parts?`<ul class="brk">${m.parts.map(x=>`<li><span>${esc(x[0])}</span><b class="${x[1]<0?'neg':''}">${x[1]>0?'+':''}${x[1]}</b></li>`).join('')}</ul>`:''}</details>`).join(''):'<p class="mut">এখনও কোনো নম্বর নেই। একটা কাজ শেষ করে “নম্বর নিন” চাপুন।</p>'}
+  </section>`;
+}
+async function seedDemo(){
+  if(!S.db)return;const now=Date.now();
+  const P1=[['p-d1','নতুন চাকরির প্রস্তুতি','career','active',5,'৬ মাসে ভালো রোলে যাওয়া'],['p-d2','মাস্টার্সের থিসিস','learning','active',4,'সময়মতো ডিগ্রি শেষ'],['p-d3','ইউটিউব চ্যানেল','creative','decide',3,'পাশে একটা আয়ের পথ'],['p-d4','বাড়ির কাজ','life','active',3,'পরিবারের সাথে শান্তিতে থাকা']];
+  for(const[id,name,ar,st,imp,goal]of P1)await setDoc('projects/'+id,{name,area:ar,status:st,impact:imp,goal,deadline:null,capsule:{where:'',next:'',assets:'',why:'',revisit:null},keys:[],touched:now,created:now,demo:true});
+  const T1=[['p-d1','সিভি এক পাতায় আনা','রিক্রুটাররা ৬ সেকেন্ডে চোখ বোলায়',30,'mid','সিভি PDF তৈরি'],['p-d1','দুটো কোম্পানিতে আবেদন','এই মাসে অন্তত ৫টা ইন্টারভিউ চাই',60,'high',''],['p-d2','থিসিসের Related work-এর ৩টা পেপার পড়া','সুপারভাইজারের মিটিং বৃহস্পতিবার',60,'high','৩টা পেপারের নোট'],['p-d2','সুপারভাইজারকে আপডেট ইমেইল','চুপ থাকলে ভুল দিকে কাজ এগোয়',15,'low','ইমেইল পাঠানো'],['p-d3','সিদ্ধান্ত: চ্যানেল চালু রাখব কিনা','সময় কোথায় যাচ্ছে বোঝা দরকার',15,'low',''],['p-d4','বিদ্যুৎ বিল দেওয়া','দেরি হলে জরিমানা',15,'low','বিল পরিশোধ']];
+  let i=0;for(const[pr,title,why,est,en,dw]of T1){i++;await setDoc('tasks/t-demo'+i,{title,why,project:pr,est,energy:en,device:'any',due:null,dkind:null,done_when:dw,ifthen:'',status:'todo',kind:title.startsWith('সিদ্ধান্ত')?'decide':'task',source:'me',created:now,touched:0,snoozes:0,demo:true})}
+  await setDoc('agents/a-demo',{name:'ChatGPT',kind:'chatgpt',mode:'manual',color:'#10a37f',note:'উদাহরণ এজেন্ট',created:now,demo:true});
+  await setDoc('jobs/j-demo',{agent:'a-demo',name:'প্রতি সোমবার চাকরির খবর খোঁজা',schedule:'প্রতি সোমবার',project:'p-d1',enabled:true,created:now,demo:true});
+  toast('উদাহরণ যোগ হয়েছে — সব বদলানো বা মোছা যায়');
+}
+
+/* ---------- views ---------- */
+function alerts(){
+  const out=[],bj=badJobs();
+  if(bj.length)out.push(`${bj.length}টি এজেন্ট-কাজ এমন প্রজেক্টে চলছে যেটা চালু নেই বা সিদ্ধান্ত বাকি। <a href="#agents">দেখুন</a>`);
+  const rv=reviews().length;if(rv)out.push(`${rv}টি এজেন্টের কাজ আপনার রিভিউর অপেক্ষায়। <a href="#tasks" data-tf="review">দেখুন</a>`);
+  const act=S.P.filter(p=>p.status==='active').length;if(act>3)out.push(`একসাথে ${act}টি প্রজেক্ট চলছে — সীমা ৩। <a href="#review">রিভিউ করুন</a>`);
+  const dec=S.P.filter(p=>p.status==='decide').length;if(dec)out.push(`${dec}টি প্রজেক্টের সিদ্ধান্ত বাকি। <a href="#review">১০ মিনিটে সেরে ফেলুন</a>`);
+  for(const p of S.P)if(STOP.includes(p.status)&&p.capsule&&p.capsule.revisit&&daysTo(p.capsule.revisit)<=0)out.push(`আজ আবার ভাবার কথা: <a href="#" data-open="${esc(p.id)}">${esc(p.name)}</a>`);
+  return out.map(h=>`<div class="alert"><b class="d"></b><div>${h}</div></div>`).join('');
+}
+function chips(name,o,cur){return o.map(([v,l])=>`<button class="chip" data-ctx="${name}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}
+function onboarding(){
+  return `<section class="sec box"><h2 style="font-size:22px">শুরু করা যাক</h2><p>এই অ্যাপ আপনার নিজের ডেটায় চলে। তিনটা ধাপ:</p>
+  <ol><li><button class="ghost sm" data-act="newp">প্রজেক্ট যোগ করুন</button> — যেসব বড় কাজ চলছে (চাকরি, পড়াশোনা, সাইড প্রজেক্ট)।</li>
+  <li><button class="ghost sm" data-act="newagent">এজেন্ট যোগ করুন</button> — Claude, ChatGPT বা যে AI আপনার হয়ে কাজ করে।</li>
+  <li><button class="ghost sm" data-act="newtask">প্রথম কাজ লিখুন</button> — কী আর কেন।</li></ol>
+  <p class="mut">শুধু দেখতে চান? <button class="ghost sm" data-demo="1">উদাহরণ দিয়ে চেষ্টা করুন</button></p></section>`;
+}
+function clarityCard(){
+  if(!S.set.clarity||load('clar','')===today()||!S.loaded.t)return '';
+  return `<div class="alert"><div style="flex:1">আজ কাজে বসে কী করব তা কতটা পরিষ্কার ছিল?<div class="row" style="margin-top:8px">${[1,2,3,4,5].map(n=>`<button class="chip" data-clar="${n}">${n}</button>`).join('')}<span class="mut">১ = একদম না, ৫ = পুরোপুরি</span></div></div></div>`;
+}
+function vNow(){
+  if(S.loaded.p&&!S.P.length)return onboarding();
+  const c=S.ctx,A=S.set.study==='A';
+  let R=rank();if(A)R=R.slice().sort((a,b)=>a.t.title.localeCompare(b.t.title,'bn'));
+  const show=S.all||A?R:R.slice(0,3);
+  const aiRes=S.ai?(S.ai.err?`<p class="mut">উত্তর পাওয়া যায়নি (${esc(S.ai.err)})${S.ai.prov!=='claude'?' — লোকাল ব্রিজ চালু আছে তো?':''}</p>`:
+    `<ol>${S.ai.picks.map(p=>{const t=S.T.find(x=>x.id===p.id);return `<li><b>${esc(t&&t.title)}</b> — ${esc(p.reason_bn)}</li>`}).join('')}</ol>${S.ai.note?`<p>${esc(S.ai.note)}</p>`:''}<p class="mut">${esc(provName(S.ai.prov))} · ${S.ai.ms} ms</p>`):'';
+  const canAI=(S.set.provider==='claude'&&S.sample)||(S.set.provider!=='claude'&&S.hasBridge);
+  return `${alerts()}${clarityCard()}
+  <section class="sec"><h2>${A?'আপনার কাজের তালিকা':'এই মুহূর্তে করার মতো'}</h2>
+   ${A?'<p class="mut">গবেষণার তালিকা-মোড চলছে: এই সপ্তাহে স্কোর আর পরামর্শ লুকানো, কাজগুলো বর্ণানুক্রমে।</p>':''}
+   <div class="ctx">
+    <fieldset><legend>সময়</legend>${chips('min',[[15,'১৫ মি'],[30,'৩০ মি'],[60,'১ ঘণ্টা'],[120,'২ ঘণ্টা+']],c.min)}</fieldset>
+    <fieldset><legend>এনার্জি</legend>${chips('energy',[['low','কম'],['mid','মাঝারি'],['high','বেশি']],c.energy)}</fieldset>
+    <fieldset><legend>ডিভাইস</legend>${chips('device',[['pc','PC'],['mobile','মোবাইল']],c.device)}</fieldset>
+   </div>
+   <div class="board">${show.length?show.map((r,i)=>card(r,i,A)).join(''):`<div class="empty">${S.loaded.t?'এই সময় আর এনার্জিতে করার মতো কাজ নেই। সময় বাড়িয়ে দেখুন, বা নতুন কাজ যোগ করুন।':'কাজগুলো লোড হচ্ছে…'}</div>`}</div>
+   ${!A&&R.length>3?`<p><button class="ghost" data-act="all">${S.all?'শুধু সেরা ৩টি':'সব '+R.length+'টি দেখাও'}</button></p>`:''}
+   ${A?'':`<div class="box"><div class="row"><b style="margin-inline-end:auto">দ্বিতীয় মত নিন</b>
+     ${canAI?`<button data-act="ai" ${S.aiBusy?'disabled':''}>${S.aiBusy?'ভাবছে…':esc(provName(S.set.provider))+'-কে জিজ্ঞেস'}</button>`:''}
+     ${WEB?'':'<a href="#settings" class="mut">AI বদলান</a>'}</div>
+     ${canAI?'':(WEB?'<p class="mut">ওয়েব সংস্করণে AI-এর মত শিগগিরই আসছে; তালিকা এখন নিয়ম-ভিত্তিক স্কোর থেকে।</p>':'<p class="mut">বাছাই করা AI এই ভিউতে পাওয়া যাচ্ছে না। সেটিংসে অন্য AI বেছে নিন; তালিকা নিয়ম-ভিত্তিক স্কোর থেকেই চলবে।</p>')}${aiRes}</div>`}
+  </section>`;
+}
+function card(r,i,A){
+  const a=area(r.p),id=esc(r.t.id),pc=Math.round(r.s*100),ag=r.t.source&&r.t.source!=='me'?AG(r.t.source):null;
+  const jit=(r.t.snoozes||0)>=2&&!r.t.obstacle?`<div class="jit" data-jit="${id}"><b>এটা ${r.t.snoozes} বার পিছিয়েছে। কী আটকাচ্ছে?</b>
+    <input data-f="obstacle" placeholder="সবচেয়ে বড় বাধা কী? (যেমন: কোথা থেকে শুরু বুঝছি না)">
+    <div class="row"><span class="mut">কতটা পারব মনে হয়:</span>${[1,2,3,4,5].map(n=>`<button class="chip sm" data-conf="${n}" data-id="${id}">${n}</button>`).join('')}</div>
+    <div class="row"><button class="pri sm" data-jitsave="${id}">লিখে রাখি</button><span class="mut">বাধা লিখে রাখলে শুরু করা সহজ হয়</span></div></div>`:'';
+  return `<article class="task" style="--c:${a[1]}"><div class="rank">${A?'•':i+1}</div>
+  <div><div class="tp">${esc(r.p?r.p.name:'প্রজেক্ট ছাড়া')}${r.t.kind==='decide'?' · সিদ্ধান্ত':''}${ag?' · '+esc(ag.name)+'-এর কাজ':''}</div><h3>${esc(r.t.title)}</h3>
+  ${r.t.why?`<p class="wy">কেন: ${esc(r.t.why)}</p>`:''}
+  ${A?'':`<div class="why">${r.why.map(w=>`<span>${esc(w)}</span>`).join('')}</div><div class="meter"><i style="width:${pc}%"></i></div>`}</div>
+  <div class="acts">${A?'':`<div class="sc">${pc}<small>স্কোর</small></div>`}
+   ${r.t.status==='doing'?'':`<button data-task="start" data-id="${id}" data-r="${i+1}">শুরু</button>`}
+   <button class="pri" data-task="done" data-id="${id}" data-r="${i+1}">শেষ</button>
+   <button class="ghost" data-task="later" data-id="${id}" data-r="${i+1}">কাল</button></div>${jit}</article>`;
+}
+function vTasks(){
+  const f=S.tf,q=S.q.trim().toLowerCase();
+  let L=S.T.filter(t=>t.status!=='dropped');
+  if(f==='mine')L=L.filter(t=>t.kind!=='review'&&t.status!=='done');
+  if(f==='review')L=L.filter(t=>t.kind==='review'&&t.status!=='done');
+  if(f==='done')L=L.filter(t=>t.status==='done');
+  if(q)L=L.filter(t=>((t.title||'')+' '+(t.why||'')).toLowerCase().includes(q));
+  L.sort((a,b)=>(b.created||0)-(a.created||0));
+  const n=k=>S.T.filter(t=>k==='mine'?t.kind!=='review'&&t.status!=='done'&&t.status!=='dropped':k==='review'?t.kind==='review'&&t.status!=='done':t.status==='done').length;
+  const noWhy=S.T.filter(t=>t.status!=='done'&&!t.why).length;
+  return `<section class="sec"><div class="seg">${[['mine','আমার কাজ'],['review','এজেন্টের রিভিউ'],['done','শেষ']].map(([k,l])=>`<button class="chip" data-tf="${k}" aria-pressed="${f===k}">${l} ${n(k)}</button>`).join('')}</div>
+  <input type="search" id="tq" placeholder="খুঁজুন…" value="${esc(S.q)}" aria-label="কাজ খুঁজুন" style="margin-bottom:10px">
+  ${noWhy&&f==='mine'?`<p class="mut">${noWhy}টি কাজে “কেন” লেখা নেই। খুলে এক লাইন লিখে দিন — কোনটা আগে করবেন সেটা ঠিক করা সহজ হবে।</p>`:''}
+  <ul class="tl">${L.map(t=>{const p=P(t.project),ag=t.source&&t.source!=='me'?AG(t.source):null;return `<li class="${t.status==='done'?'dn':''}" style="--c:${area(p)[1]}"><i class="c"></i>
+   <button class="tx" data-edit="${esc(t.id)}"><b>${esc(t.title)}</b><small>${esc(t.why?'কেন: '+t.why:'কেন: —')} · ${esc(p?p.name:'প্রজেক্ট ছাড়া')}${ag?' · '+esc(ag.name):''} · ${t.est||30}মি${t.due?' · '+esc(t.due):''}</small></button>
+   ${t.status==='done'?`<button class="ghost sm" data-task="undo" data-id="${esc(t.id)}">ফেরাও</button>`:`<button class="ghost sm" data-task="done" data-id="${esc(t.id)}">শেষ</button>`}</li>`}).join('')||'<li><span class="mut">এখানে কিছু নেই।</span></li>'}</ul></section>`;
+}
+function vAgents(){
+  const sel=S.agent==='all'||AG(S.agent)?S.agent:'all';
+  const chipsRow=`<div class="seg"><button class="chip" data-agent="all" aria-pressed="${sel==='all'}">সব এজেন্ট</button>${S.A.map(a=>`<button class="chip" data-agent="${esc(a.id)}" aria-pressed="${sel===a.id}" style="--c:${esc(a.color||'#7d848e')}"><i></i>${esc(a.name)}</button>`).join('')}<button class="ghost chip" data-act="newagent">+ এজেন্ট</button></div>`;
+  const cf=S.confirm;
+  const conf=cf?`<div class="alert"><b class="d"></b><div>“${esc(cf.name)}” ${cf.on?'আবার চালু':'বন্ধ (pause)'} করবেন?${cf.on?'':' এটা আর নিজে থেকে চলবে না; পরে এখান থেকেই চালু করা যাবে।'}<br><button class="pri sm" data-act="cf-yes" style="margin-top:8px">হ্যাঁ</button> <button class="ghost sm" data-act="cf-no">না</button></div></div>`:'';
+  if(!S.A.length)return `<section class="sec">${chipsRow}<div class="empty">কোনো এজেন্ট যোগ করা হয়নি। Claude, ChatGPT, Gemini বা যেকোনো AI যোগ করুন।</div></section>`;
+  if(sel==='all'){
+    const J=allJobs(),R=reviews();
+    return `<section class="sec">${chipsRow}${conf}<h2>সব এজেন্ট একসাথে</h2>
+     <div class="stations" style="margin-bottom:16px">${S.A.map(a=>{const j=jobsOf(a.id),b=j.filter(x=>{const f=jobFlag(x);return f&&f.k!=='orphan'}).length;return `<button class="st" data-agent="${esc(a.id)}" style="--c:${esc(a.color||'#7d848e')}"><i class="dot"></i><div><b>${esc(a.name)}</b><small>${esc(KIND[a.kind]||a.kind)} · ${a.mode==='live'?'লাইভ সিঙ্ক':'নিজে লিখে রাখা'}</small><small>${j.filter(x=>x.enabled).length} চালু কাজ · ${reviews(a.id).length} রিভিউ বাকি</small>${b?`<span class="pill z">${b}টি চেক করুন</span>`:''}</div></button>`}).join('')}</div>
+     ${jobsTable(J,true)}${reviewList(R)}</section>`;
+  }
+  const a=AG(sel),J=jobsOf(a.id),R=reviews(a.id),bad=J.filter(x=>{const f=jobFlag(x);return f&&f.k!=='orphan'}).length;
+  const live=a.kind==='claude'&&a.mode==='live';
+  return `<section class="sec">${chipsRow}${conf}
+   <div class="ahead" style="--c:${esc(a.color||'#7d848e')}"><div class="av">${esc((a.name||'?').slice(0,1))}</div>
+    <div><h2>${esc(a.name)}</h2><span class="mut">${esc(KIND[a.kind]||a.kind)}${a.note?' · '+esc(a.note):''}</span><br>${live?'<span class="pill live">লাইভ সিঙ্ক</span>':'<span class="pill">নিজে লিখে রাখা</span>'} <button class="ghost sm" data-editagent="${esc(a.id)}">এডিট</button></div>
+    <div class="stats"><div><b>${J.filter(x=>x.enabled).length}</b><span>চালু কাজ</span></div><div><b>${R.length}</b><span>রিভিউ বাকি</span></div><div><b>${bad}</b><span>চেক করুন</span></div></div></div>
+   ${live?liveHead():'<p class="mut">এই এজেন্টের কাজ পেজ নিজে পড়তে পারে না, তাই এখানে লিখে রাখুন। এজেন্টে যা চলছে তা বন্ধ করলে এখানেও বন্ধ করুন।</p>'}
+   ${jobsTable(J,false)}
+   ${live?'':`<form id="jf" data-agent="${esc(a.id)}" class="fg box"><b class="w">নতুন কাজ যোগ (এই এজেন্ট নিয়মিত যা করে)</b>
+     <label class="w">নাম<input name="name" required placeholder="যেমন: প্রতি সোমবার মার্কেট রিসার্চ"></label>
+     <label>কখন চলে<input name="schedule" placeholder="প্রতিদিন ৯টা / সাপ্তাহিক"></label>
+     <label>প্রজেক্ট<select name="project"><option value="">—</option>${opts(Object.fromEntries(S.P.map(p=>[p.id,p.name])),'')}</select></label>
+     <button class="w">যোগ করুন</button></form>`}
+   ${reviewList(R,a.id)}</section>`;
+}
+function liveHead(){
+  return `<p class="mut">${S.mcp?(S.autosBusy?'আপডেট হচ্ছে…':S.autosAt?'শেষ আপডেট '+new Date(S.autosAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(S.autosLive?'':' (সংরক্ষিত কপি)'):''):'এই ভিউ থেকে লাইভ তালিকা আনা যাচ্ছে না — দেখাচ্ছে সংরক্ষিত কপি।'}
+   ${S.mcp?'<button class="ghost sm" data-act="reauto" style="margin-inline-start:8px">রিফ্রেশ</button>':''}</p>${S.autosErr?`<div class="alert"><b class="d"></b><div>${autoErr(S.autosErr)}</div></div>`:''}`;
+}
+function autoErr(c){return c==='needs_reauth'?'Claude Code Remote আবার connect করুন (claude.ai → Settings → Connectors)।':c==='server_not_connected'?'Claude Code Remote connector যুক্ত নেই।':c==='approval_required'||c==='not_in_manifest'?'এই পেজকে অটোমেশন দেখার অনুমতি দেওয়া হয়নি।':c==='server_unavailable'?'সার্ভার সাড়া দিচ্ছে না, একটু পরে রিফ্রেশ করুন।':'তালিকা আনা যায়নি ('+esc(c)+')।'}
+function jobsTable(J,showAgent){
+  if(!J.length)return '<div class="empty">কোনো নিয়মিত কাজ নেই।</div>';
+  const sorted=J.slice().sort((a,b)=>(!!jobFlag(b))-(!!jobFlag(a))||(b.enabled-a.enabled));
+  return `<table class="stack"><thead><tr><th>কাজ</th>${showAgent?'<th>এজেন্ট</th>':''}<th>কখন</th><th>প্রজেক্ট</th><th></th></tr></thead><tbody>
+  ${sorted.map(j=>{const f=jobFlag(j),a=AG(j.agent),canToggle=!j.live||(S.mcp&&!j.ended&&(j.enabled||!j.once||j.cron||new Date(j.once)>new Date()));
+   return `<tr><td><span class="nm">${esc(j.name)}</span>${f?`<br><span class="pill z">${esc(f.t)}</span>`:''}${!j.enabled?'<br><span class="pill">বন্ধ</span>':''}${j.last?'<br><span class="mut">শেষবার '+esc(j.last==='SUCCEEDED'?'সফল':j.last)+(j.lastAt?' · '+esc(dhaka(j.lastAt)):'')+'</span>':''}</td>
+   ${showAgent?`<td>${esc(a?a.name:'')}</td>`:''}
+   <td class="nw">${esc(j.when)}${j.enabled&&j.next?'<br><span class="mut">পরের বার '+esc(dhaka(j.next))+'</span>':''}</td>
+   <td>${j.projects.map(p=>`<a href="#" data-open="${esc(p.id)}">${esc(p.name)}</a> <span class="mut">(${ST[p.status]||''})</span>`).join('<br>')||'—'}</td>
+   <td><div class="row">${canToggle?`<button class="${j.enabled?'ghost':''} sm" data-job="${esc(j.id)}" data-on="${j.enabled?0:1}">${j.enabled?'Pause':'চালু'}</button>`:''}
+    <button class="ghost sm" data-out="${esc(j.id)}" title="এজেন্ট কিছু বানিয়েছে যা আপনাকে দেখতে হবে">আউটপুট এসেছে</button>
+    ${j.live?'':`<button class="ghost sm" data-deljob="${esc(j.id)}" aria-label="মুছুন">✕</button>`}</div></td></tr>`}).join('')}</tbody></table>`;
+}
+function reviewList(R,aid){
+  return `<h3 style="font-size:18px;margin:18px 0 6px">আপনার রিভিউর অপেক্ষায় (${R.length})</h3>
+  <ul class="tl">${R.map(t=>{const p=P(t.project);return `<li style="--c:${area(p)[1]}"><i class="c"></i><button class="tx" data-edit="${esc(t.id)}"><b>${esc(t.title)}</b><small>${esc((AG(t.source)||{}).name||'')} · ${esc(p?p.name:'')}${t.why?' · '+esc(t.why):''}</small></button><button class="ghost sm" data-task="done" data-id="${esc(t.id)}">রিভিউ শেষ</button></li>`}).join('')||'<li><span class="mut">কিছু বাকি নেই।</span></li>'}</ul>
+  ${aid?`<button class="ghost sm" data-newreview="${esc(aid)}">+ রিভিউ কাজ যোগ</button>`:''}`;
+}
+function vProjects(){
+  const cnt=k=>S.P.filter(p=>k==='all'||p.status===k).length;
+  const segs=[['active','চলছে'],['decide','সিদ্ধান্ত বাকি'],['paused','বিরতি'],['parked','আইডিয়া ব্যাংক'],['done','শেষ'],['dropped','বাদ'],['all','সব']];
+  const list=S.P.filter(p=>S.filter==='all'||p.status===S.filter);
+  const groups=Object.keys(AREA).map(k=>[k,list.filter(p=>(p.area||'life')===k)]).filter(g=>g[1].length);
+  return `<section class="sec"><div class="seg">${segs.map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${S.filter===k}">${l} ${cnt(k)}</button>`).join('')}
+   <button class="pri" data-act="newp" style="margin-inline-start:auto">+ প্রজেক্ট</button></div>
+   <div class="legend"><span><i class="dot"></i>চলছে</span><span><i class="dot decide"></i>সিদ্ধান্ত বাকি</span><span><i class="dot paused"></i>বিরতি</span><span><i class="dot parked"></i>আইডিয়া ব্যাংক</span></div>
+   ${groups.length?groups.map(([k,ps])=>`<div class="metro" style="--c:${AREA[k][1]}"><h3>${AREA[k][0]}</h3><div class="stations">${ps.map(st).join('')}</div></div>`).join(''):`<div class="empty">${S.loaded.p?'এখানে কোনো প্রজেক্ট নেই।':'লোড হচ্ছে…'}</div>`}</section>`;
+}
+function st(p){
+  const open=S.T.filter(t=>t.project===p.id&&t.status!=='done'&&t.status!=='dropped').length;
+  const jb=allJobs().filter(j=>j.enabled&&j.projects.some(x=>x.id===p.id)),zf=jb.some(j=>jobFlag(j));
+  return `<button class="st" data-open="${esc(p.id)}" style="--c:${area(p)[1]}"><i class="dot ${esc(p.status)}"></i><div><b>${esc(p.name)}</b>
+   <small>${esc((p.capsule&&p.capsule.next)||p.goal||'')}</small><small>${ST[p.status]||''} · ${open} কাজ · ছোঁয়া ${ago(p.touched)}</small>
+   ${jb.length?`<span class="pill ${zf?'z':''}">${jb.length}টি এজেন্ট-কাজ${zf?' — চেক করুন':''}</span>`:''}</div></button>`;
+}
+function vReview(){return vScore()+vReview0()}
+function vReview0(){
+  const wk=Date.now()-7*864e5,done=S.L.filter(l=>l.type==='done'&&l.ts>wk),by={};
+  for(const l of done){const k=l.area||'life';by[k]=(by[k]||0)+1}
+  const mx=Math.max(1,...Object.values(by));
+  const clar=S.L.filter(l=>l.type==='clarity'&&l.ts>wk),cavg=clar.length?(clar.reduce((s,l)=>s+(+l.v||0),0)/clar.length).toFixed(1):null;
+  const q=S.P.filter(p=>p.status==='decide').concat(S.P.filter(p=>p.status==='active'&&(Date.now()-(p.touched||0))>7*864e5));
+  const dec=S.L.filter(l=>l.type==='status'||l.type==='automation').slice(0,15);
+  const btn=(p,s,l)=>`<button class="${p.status===s?'pri':'ghost'} sm" data-setst="${s}" data-id="${esc(p.id)}">${l}</button>`;
+  return `<section class="sec"><h2>এই সপ্তাহ</h2><p>${done.length}টি কাজ শেষ${cavg?` · কাজে বসে স্পষ্টতা গড়ে ${cavg}/৫`:''}। কোন দিকে সময় গেল:</p>
+   <div class="bars">${Object.keys(AREA).filter(k=>by[k]).map(k=>`<div class="r" style="--c:${AREA[k][1]}"><span>${AREA[k][0]}</span><div class="b"><i style="width:${by[k]/mx*100}%"></i></div><b>${by[k]}</b></div>`).join('')||'<p class="mut">এখনও কোনো কাজ শেষ হিসেবে মার্ক হয়নি।</p>'}</div></section>
+  <section class="sec"><h2>সিদ্ধান্ত নিন (${q.length})</h2><p class="mut">বিরতি/বাদ দিলে “কোথায় থেমেছিলাম” লিখে রাখতে হবে — পরে ফিরে এলে শূন্য থেকে শুরু করতে হবে না।</p>
+   ${q.length?q.map(p=>{const c=p.capsule||{},open=S.T.filter(t=>t.project===p.id&&t.status!=='done').length,au=allJobs().filter(j=>j.enabled&&j.projects.some(x=>x.id===p.id)).length;
+   return `<div class="rv" style="--c:${area(p)[1]}"><h3>${esc(p.name)}</h3><span class="pill">${ST[p.status]}</span>
+   <dl><dt>লক্ষ্য</dt><dd>${esc(p.goal||'—')}</dd><dt>যেখানে আছে</dt><dd>${esc(c.where||'—')}</dd><dt>কাজে লাগবে</dt><dd>${esc(c.assets||'—')}</dd><dt>খোলা কাজ</dt><dd>${open}টি${au?` · <b>${au}টি এজেন্ট-কাজ চলছে</b>`:''}</dd></dl>
+   <div class="row">${btn(p,'active','চালু রাখি')}${btn(p,'paused','বিরতি')}${btn(p,'parked','আইডিয়া ব্যাংকে')}${btn(p,'dropped','বাদ')}${btn(p,'done','শেষ')}<button class="ghost sm" data-open="${esc(p.id)}">বিস্তারিত</button></div></div>`}).join(''):'<div class="empty">সব প্রজেক্টের সিদ্ধান্ত নেওয়া আছে।</div>'}</section>
+  <section class="sec"><h2>সিদ্ধান্তের খাতা</h2>${dec.length?`<table class="stack"><thead><tr><th>কবে</th><th>কী</th><th>কেন</th></tr></thead><tbody>${dec.map(l=>`<tr><td class="nw">${esc(new Date(l.ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</td><td>${esc(l.text||'')}</td><td>${esc(l.why||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">এখনও কোনো সিদ্ধান্ত লেখা হয়নি।</p>'}</section>`;
+}
+function vSettings(){
+  const s=S.set,o=(k,v,t,d,dis)=>`<button class="opt" data-set="${k}" data-v="${esc(v)}" aria-pressed="${String(s[k])===String(v)}" ${dis?'disabled':''}><i></i><span><b>${t}</b><br><span class="mut">${d}</span></span></button>`;
+  const provs=[['claude','Claude (বিল্ট-ইন)',S.sample?'claude.ai-তে খুললে সব ডিভাইসে কাজ করে':'এই ভিউতে পাওয়া যাচ্ছে না',!S.sample]].concat(S.providers.map(p=>[p.id,p.name,'লোকাল ব্রিজ দিয়ে · '+(p.model||'')+(p.local?' · অফলাইনে চলে':' · key আপনার PC-তে'),false]));
+  const acct=WEB?`<section class="sec"><h2>অ্যাকাউন্ট</h2><p>${esc(S.user&&S.user.name||'')} · ${esc(S.user&&S.user.email||'')}</p>
+   <p class="mut">আপনার ডেটা আপনার অ্যাকাউন্টের নিচে আলাদা থাকে; অন্য ব্যবহারকারীরা দেখতে পারেন না। তবে সাইটের Firebase অ্যাডমিন (নির্মাতা) টেকনিক্যালি ডেটা দেখতে পারেন।</p>
+   ${o('research',true,'গবেষণায় অংশ নিতে রাজি','আপনার বেনামি ব্যবহার-তথ্য (কখন কাজ শুরু/শেষ, নম্বর, প্রশ্নের উত্তর দেওয়ার হার) গবেষণায় ব্যবহার করা যাবে। কাজের লেখা ব্যবহার হবে না।')}${o('research',false,'রাজি নই','আপনার ডেটা গবেষণায় ব্যবহার হবে না')}
+   <button class="ghost" data-signout="1">লগআউট</button></section>`:'';
+  if(WEB)return acct+vSettingsRest(o);
+  return `<section class="sec"><h2>AI সহকারী</h2><p class="mut">“দ্বিতীয় মত” কোন AI দেবে। ChatGPT, Gemini, OpenRouter বা Ollama যোগ করতে PC-তে লোকাল ব্রিজ চালু করুন; API key ব্রিজের কনফিগে থাকে, এই পেজে কখনো আসে না।</p>
+   ${provs.map(([v,t,d,dis])=>o('provider',v,t,d,dis)).join('')}
+   <p class="mut">লোকাল ব্রিজ: ${S.hasBridge?'পাওয়া গেছে ✓':'পাওয়া যায়নি (শুধু Claude desktop app-এ PC-তে চলে)'}</p></section>
+  `+vSettingsRest(o);
+}
+function vSettingsRest(o){
+  return `<section class="sec"><h2>গবেষণা</h2>
+   ${o('study','B','র‍্যাঙ্কার চালু (B)','সেরা ৩টি কাজ, স্কোর আর কারণসহ')}${o('study','A','তালিকা-মোড (A)','স্কোর আর পরামর্শ লুকানো — তুলনার সপ্তাহের জন্য')}
+   <p class="mut" style="margin-top:12px">নতুন কাজ যোগের প্রশ্ন:</p>
+   ${o('intake','random','এলোমেলো (গবেষণা)','প্রতি কাজে এলোমেলোভাবে ছোট বা বড় প্রশ্নসেট — কোনটায় কাজ বেশি শেষ হয় তা মাপা হবে')}${o('intake','min','ছোট','শুধু কী আর কেন')}${o('intake','ext','বড়','কী, কেন, শেষ মানে কী, কখন শুরু')}
+   ${o('clarity',true,'রোজ ১টা প্রশ্ন','“কাজে বসে কতটা পরিষ্কার ছিল?” — ১ থেকে ৫')}${o('clarity',false,'রোজের প্রশ্ন বন্ধ','')}</section>
+  <section class="sec"><h2>ডেটা</h2><p>${S.P.length} প্রজেক্ট · ${S.T.length} কাজ · ${S.A.length} এজেন্ট · ${S.L.length}+ লগ</p>
+   <div class="row"><button data-act="export">সব ডেটা কপি (JSON)</button><span class="mut">গবেষণার বিশ্লেষণের জন্য</span></div></section>`;
+}
+
+/* ---------- forms ---------- */
+function modal(html,color){$('#mbox').style.setProperty('--c',color||'var(--ink)');$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on')}
+function pickIntake(){const m=S.set.intake;return m==='min'||m==='ext'?m:(Math.random()<.5?'min':'ext')}
+function openTask(id,pre){
+  const t=id?S.T.find(x=>x.id===id):null,v=Object.assign({},t||{},pre||{});
+  const set=t?(t.intake&&t.intake.set)||'ext':pickIntake();
+  const live=S.P.filter(p=>p.status==='active'||p.status==='decide'),goals=live.filter(p=>p.goal&&p.status==='active').slice(0,4);
+  const ext=set==='ext';
+  modal(`<form id="tf" data-id="${esc(id||'')}" data-set="${set}" data-t0="${Date.now()}" data-source="${esc(v.source||'me')}" data-kind="${esc(v.kind||'task')}">
+   <div class="row" style="justify-content:space-between"><h2 style="font-size:22px">${t?'কাজ এডিট':v.kind==='review'?'রিভিউ কাজ':'নতুন কাজ'}</h2><button type="button" class="ghost" data-act="close" aria-label="বন্ধ">✕</button></div>
+   <div class="fg" style="margin-top:12px">
+    <label class="q w">কী করতে হবে?<small>একটা কাজ, ক্রিয়া দিয়ে: “লিখব”, “ঠিক করব”, “পাঠাব”</small><input name="title" required value="${esc(v.title)}" autocomplete="off"></label>
+    <label class="q w">কেন?<small>এটা হলে কী লাভ, বা না হলে কী ক্ষতি — এক লাইনে</small><input name="why" required value="${esc(v.why)}" autocomplete="off"></label>
+    ${goals.length?`<div class="sug w">${goals.map(p=>`<button type="button" data-goal="${esc(p.id)}">${esc(p.name)}: ${esc(p.goal)}</button>`).join('')}</div>`:''}
+    <label>প্রজেক্ট<select name="project"><option value="">প্রজেক্ট ছাড়া</option>${opts(Object.fromEntries(S.P.map(p=>[p.id,p.name])),v.project||'')}</select></label>
+    <label>সময়<select name="est">${opts({15:'১৫ মি',30:'৩০ মি',60:'১ ঘণ্টা',120:'২ ঘণ্টা'},v.est||30)}</select></label>
+    <label>এনার্জি<select name="energy">${opts(EN,v.energy||'mid')}</select></label>
+    <label>ডিভাইস<select name="device">${opts({any:'যেকোনো',pc:'শুধু PC'},v.device||'any')}</select></label>
+   </div>
+   <details class="more" ${ext?'open':''}><summary>${ext?'আরও কয়েকটা প্রশ্ন':'আরও প্রশ্ন (ঐচ্ছিক)'}</summary><div class="fg">
+    <label class="q w">শেষ হয়েছে বুঝব কীভাবে?<small>যেমন: “ড্রাফট সুপারভাইজারকে পাঠানো হয়েছে”</small><input name="done_when" value="${esc(v.done_when)}"></label>
+    <label class="q w">কখন শুরু করব?<small>“যখন ___, তখন ___” — যেমন: “অফিস থেকে ফিরে চা খাওয়ার পর, ল্যাপটপ খুলে প্রথম ১০ মিনিট”</small><input name="ifthen" value="${esc(v.ifthen)}"></label>
+    <label>ডেডলাইন<input type="date" name="due" value="${esc(v.due)}"></label>
+    <label>ডেডলাইনের ধরন<select name="dkind">${opts({none:'—',hard:'শক্ত (না মানলে ক্ষতি)',soft:'নমনীয় (নিজের ঠিক করা)'},v.dkind||'none')}</select></label>
+    ${t&&t.obstacle?`<label class="w">বাধা<input name="obstacle" value="${esc(t.obstacle)}"></label>`:''}
+   </div></details>
+   <div class="err" id="terr"></div>
+   <div class="row"><button class="pri" style="flex:1">সেভ</button>${t?`<button type="button" class="ghost" data-task="del" data-id="${esc(t.id)}">মুছুন</button>`:''}</div></form>`,area(P(v.project))[1]);
+  setTimeout(()=>{const i=$('#tf [name=title]');if(i&&!id)i.focus()},50);
+}
+async function saveTask(f){
+  const g=n=>f.elements[n]?f.elements[n].value.trim():'';
+  if(!g('title')||!g('why')){$('#terr').textContent='“কী” আর “কেন” দুটোই লিখুন।';return}
+  const id=f.dataset.id,old=id?S.T.find(x=>x.id===id):null,now=Date.now();
+  const opt=['done_when','ifthen','due'].filter(k=>g(k));
+  const data={title:g('title'),why:g('why'),project:g('project')||null,est:+g('est'),energy:g('energy'),device:g('device'),done_when:g('done_when'),ifthen:g('ifthen'),due:g('due')||null,dkind:g('dkind')==='none'?null:g('dkind'),touched:now};
+  if(f.elements.obstacle)data.obstacle=g('obstacle');
+  if(old){if(await upd('tasks/'+id,data)){if(!old.why&&data.why)habit(2,'“কেন” যোগ: '+data.title);closeM();toast('সেভ হয়েছে')}return}
+  const nid='t-'+uid(),ms=now-(+f.dataset.t0);
+  Object.assign(data,{status:'todo',kind:f.dataset.kind||'task',source:f.dataset.source||'me',created:now,snoozes:0,intake:{set:f.dataset.set,ms,answered:opt}});
+  if(await setDoc('tasks/'+nid,data)){log('intake',{task:nid,set:f.dataset.set,ms,answered:opt,whyLen:data.why.length});closeM();toast('যোগ হয়েছে')}
+}
+function openP(id,want){
+  const p=id?P(id):null,c=(p&&p.capsule)||{},s=want||(p&&p.status)||'active',ar=(p&&p.area)||'career';
+  const tasks=p?S.T.filter(t=>t.project===p.id&&t.status!=='dropped').sort((a,b)=>(a.status==='done')-(b.status==='done')):[];
+  const jb=p?allJobs().filter(j=>j.projects.some(x=>x.id===p.id)):[];
+  modal(`<form id="pf" data-id="${esc(id||'')}" data-prev="${esc(p?p.status:'')}">
+  <div class="row" style="justify-content:space-between"><h2 style="font-size:24px">${p?esc(p.name):'নতুন প্রজেক্ট'}</h2><button type="button" class="ghost" data-act="close" aria-label="বন্ধ">✕</button></div>
+  <div class="fg" style="margin-top:12px">
+   <label class="w">নাম<input name="name" required value="${esc(p&&p.name)}"></label>
+   <label>অবস্থা<select name="status">${opts(ST,s)}</select></label>
+   <label>এলাকা<select name="area">${opts(Object.fromEntries(Object.entries(AREA).map(([k,v])=>[k,v[0]])),ar)}</select></label>
+   <label>প্রভাব (১–৫)<select name="impact">${opts({1:1,2:2,3:3,4:4,5:5},+(p&&p.impact)||3)}</select></label>
+   <label>ডেডলাইন<input type="date" name="deadline" value="${esc(p&&p.deadline)}"></label>
+   <label class="w">লক্ষ্য — কেন এটা করছি<input name="goal" value="${esc(p&&p.goal)}"></label>
+   <h3 class="w" style="font-size:17px;margin-top:8px">রিজিউম ক্যাপসুল</h3>
+   <label class="w">কোথায় থেমেছি / কী হয়ে আছে<textarea name="where">${esc(c.where)}</textarea></label>
+   <label class="w">ফিরলে প্রথম কাজ<input name="next" value="${esc(c.next)}"></label>
+   <label class="w">যা আবার কাজে লাগবে (লিংক, ফাইল, এজেন্ট)<textarea name="assets">${esc(c.assets)}</textarea></label>
+   <label>থামানোর কারণ<input name="why" value="${esc(c.why)}"></label>
+   <label>আবার ভাবব যেদিন<input type="date" name="revisit" value="${esc(c.revisit)}"></label>
+   <label class="w">Claude অটোমেশন মেলানোর keywords (কমা দিয়ে)<input name="keys" value="${esc((p&&p.keys||[]).join(', '))}"></label>
+  </div>
+  ${jb.length?`<p class="mut">এজেন্ট-কাজ: ${jb.map(j=>esc((AG(j.agent)||{}).name+': '+j.name)+(j.enabled?'':' (বন্ধ)')).join(' · ')}</p>`:''}
+  <div class="err" id="perr"></div><button class="pri" style="width:100%">সেভ</button></form>
+  ${p?`<h3 style="font-size:17px;margin-top:18px">কাজ</h3><ul class="tl">${tasks.map(t=>`<li class="${t.status==='done'?'dn':''}" style="--c:${area(p)[1]}"><i class="c"></i><button class="tx" data-edit="${esc(t.id)}"><b>${esc(t.title)}</b><small>${esc(t.why||'')}</small></button>${t.status==='done'?`<button class="ghost sm" data-task="undo" data-id="${esc(t.id)}">ফেরাও</button>`:`<button class="ghost sm" data-task="done" data-id="${esc(t.id)}">শেষ</button>`}</li>`).join('')||'<li><span class="mut">কোনো কাজ নেই</span></li>'}</ul>
+  <button class="ghost" data-newtaskp="${esc(p.id)}">+ এই প্রজেক্টে কাজ</button>`:''}`,AREA[ar][1]);
+  setTimeout(()=>{const f=$('#pf [name=where]');if(want&&f)f.focus()},50);
+}
+async function saveP(f){
+  const g=n=>f.elements[n].value.trim(),id=f.dataset.id||'p-'+uid(),prev=f.dataset.prev,s=g('status');
+  if(STOP.includes(s)&&!g('where')){$('#perr').textContent='থামানোর আগে “কোথায় থেমেছি” লিখুন — পরে ফিরলে এটাই আপনাকে বাঁচাবে।';f.elements.where.focus();return}
+  const old=P(id)||{},doc=Object.assign({},old,{name:g('name'),status:s,area:g('area'),impact:+g('impact'),deadline:g('deadline')||null,goal:g('goal'),
+    capsule:{where:g('where'),next:g('next'),assets:g('assets'),why:g('why'),revisit:g('revisit')||null},keys:g('keys').split(',').map(x=>x.trim()).filter(Boolean),touched:Date.now()});
+  delete doc.id;if(!old.created)doc.created=Date.now();
+  if(await setDoc('projects/'+id,doc)){
+    if(prev!==s)log('status',{project:id,from:prev||'new',to:s,text:doc.name+': '+(ST[prev]||'নতুন')+' → '+ST[s],why:doc.capsule.why});
+    if(prev&&prev!==s&&STOP.includes(s))habit(5,'ক্যাপসুল লিখে থামানো: '+doc.name);else if(prev==='decide'&&s!=='decide')habit(3,'সিদ্ধান্ত: '+doc.name);
+    closeM();toast('সেভ হয়েছে');
+    const zj=allJobs().filter(j=>j.enabled&&j.projects.some(x=>x.id===id));
+    if(STOP.includes(s)&&zj.length)setTimeout(()=>toast(zj.length+'টি এজেন্ট-কাজ এখনও চলছে — এজেন্ট ট্যাবে বন্ধ করুন'),2700);
+  }
+}
+function openAgent(id){
+  const a=id?AG(id):null,col=(a&&a.color)||COLORS[S.A.length%COLORS.length];
+  modal(`<form id="af" data-id="${esc(id||'')}"><div class="row" style="justify-content:space-between"><h2 style="font-size:22px">${a?'এজেন্ট এডিট':'নতুন এজেন্ট'}</h2><button type="button" class="ghost" data-act="close" aria-label="বন্ধ">✕</button></div>
+   <div class="fg" style="margin-top:12px">
+    <label class="w">নাম<input name="name" required value="${esc(a&&a.name)}" placeholder="যেমন: ChatGPT — মার্কেটিং"></label>
+    <label>ধরন<select name="kind">${opts(KIND,(a&&a.kind)||'chatgpt')}</select></label>
+    <label>সংযোগ<select name="mode">${opts(WEB?{manual:'নিজে লিখে রাখব'}:{manual:'নিজে লিখে রাখব',live:'লাইভ (শুধু Claude)'},(a&&a.mode)||'manual')}</select></label>
+    <label>রঙ<select name="color">${opts(Object.fromEntries(COLORS.map((c,i)=>[c,['কমলা','সবুজ','নীল','বেগুনি','গাঢ় সবুজ','লাল','ধূসর'][i]])),col)}</select></label>
+    <label class="w">নোট<input name="note" value="${esc(a&&a.note)}" placeholder="এই এজেন্ট কী করে"></label>
+   </div><p class="mut">লাইভ সংযোগ এখন শুধু Claude-এর scheduled task-এর জন্য। ChatGPT, Gemini-র মতো অন্য এজেন্টের কাজ পেজ নিজে পড়তে পারে না, তাই নিজে লিখে রাখতে হয়।</p>
+   <div class="err" id="aerr"></div><div class="row"><button class="pri" style="flex:1">সেভ</button>${a?`<button type="button" class="ghost" data-delagent="${esc(a.id)}">মুছুন</button>`:''}</div></form>`,col);
+}
+async function saveAgent(f){
+  const g=n=>f.elements[n].value.trim(),id=f.dataset.id||'a-'+uid();
+  if(g('mode')==='live'&&g('kind')!=='claude'){$('#aerr').textContent='লাইভ সংযোগ শুধু Claude-এর জন্য।';return}
+  if(g('mode')==='live'&&S.A.some(a=>a.id!==id&&a.mode==='live')){$('#aerr').textContent='লাইভ Claude এজেন্ট একটাই থাকতে পারে।';return}
+  if(await setDoc('agents/'+id,{name:g('name'),kind:g('kind'),mode:g('mode'),color:g('color'),note:g('note'),created:(AG(id)||{}).created||Date.now()})){closeM();S.agent=id;location.hash='agents';toast('সেভ হয়েছে');if(g('mode')==='live')loadAutos(true)}
+}
+
+/* ---------- render + routing ---------- */
+const VIEWS={now:vNow,tasks:vTasks,agents:vAgents,projects:vProjects,review:vReview,settings:vSettings};
+function route(){const h=location.hash.slice(1);return VIEWS[h]?h:'now'}
+function render(){
+  const r=route();
+  for(const a of document.querySelectorAll('#tabs a')){if(a.getAttribute('href')==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  const ta=document.querySelectorAll('#tabs a'),bj=badJobs().length,rv=reviews().length,dc=S.P.filter(p=>p.status==='decide').length;
+  ta[1].innerHTML='কাজ'+(rv?`<span class="n">${rv}</span>`:'');ta[2].innerHTML='এজেন্ট'+(bj?`<span class="n">${bj}</span>`:'');ta[4].innerHTML='রিভিউ'+(dc?`<span class="n">${dc}</span>`:'');
+  const ws=weekStats(),lv=level();$('#score').innerHTML=`<span class="lv">লেভেল ${lv.l}</span><b>${ws.total}</b><span>এই সপ্তাহ${ws.grade!=='—'?' · '+ws.grade:''}</span>`;
+  const act=S.P.filter(p=>p.status==='active').length;
+  $('#wip').innerHTML='সক্রিয় '+act+'/৩ '+Array.from({length:Math.max(3,act)},(_,i)=>`<i class="${i<act?(i>=3?'over':'on'):''}"></i>`).join('');
+  const ae=document.activeElement,keep=ae&&ae.id==='tq'?[ae.value,ae.selectionStart]:null;
+  $('#view').innerHTML=VIEWS[r]();
+  if(keep){const i=$('#tq');if(i){i.focus();try{i.setSelectionRange(keep[1],keep[1])}catch(e){}}}
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+  if(d.ctx){S.ctx[d.ctx]=d.ctx==='min'?+d.v:d.v;save('ctx',S.ctx);S.ai=null;render();return}
+  if(d.task==='done'){openDone(d.id,d.r);return}
+  if(d.task){taskAct(d.task,d.id,d.r);if(b.closest('#modal'))closeM();return}
+  if(d.met){for(const x of b.parentNode.querySelectorAll('[data-met]'))x.setAttribute('aria-pressed',x===b);$('#df').dataset.met=d.met;return}
+  if(d.q){for(const x of b.parentNode.querySelectorAll('[data-q]'))x.setAttribute('aria-pressed',x===b);$('#df').dataset.q=d.q;return}
+  if(d.finish){const f=$('#df');taskAct('done',f.dataset.id,f.dataset.r,d.finish==='skip'?{}:{met:f.dataset.met||null,q:+f.dataset.q||null});closeM();return}
+  if(d.demo){seedDemo();return}
+  if(d.signout){S.signOut&&S.signOut();return}
+  if(d.signin){S.signIn&&S.signIn();return}
+  if(d.open){e.preventDefault();openP(d.open);return}
+  if(d.edit){openTask(d.edit);return}
+  if(d.filter){S.filter=d.filter;render();return}
+  if(d.tf){S.tf=d.tf;if(b.tagName==='A'){e.preventDefault();location.hash='tasks'}render();return}
+  if(d.agent){S.agent=d.agent;S.confirm=null;render();return}
+  if(d.editagent){openAgent(d.editagent);return}
+  if(d.delagent){del('agents/'+d.delagent);closeM();S.agent='all';return}
+  if(d.goal){const p=P(d.goal),f=$('#tf');if(p&&f){f.elements.project.value=p.id;if(!f.elements.why.value)f.elements.why.value=p.goal||'';f.elements.why.focus()}return}
+  if(d.setst){const p=P(d.id),s=d.setst;if(STOP.includes(s)&&!(p.capsule&&p.capsule.where)){openP(p.id,s);return}
+    if(s!==p.status){upd('projects/'+p.id,{status:s,touched:Date.now()});log('status',{project:p.id,from:p.status,to:s,text:p.name+': '+ST[p.status]+' → '+ST[s]});if(p.status==='decide')habit(3,'সিদ্ধান্ত: '+p.name)}return}
+  if(d.job){const j=allJobs().find(x=>x.id===d.job);if(j){S.confirm={id:j.id,name:j.name,on:d.on==='1'};render();scrollTo(0,0)}return}
+  if(d.deljob){del('jobs/'+d.deljob);return}
+  if(d.out){const j=allJobs().find(x=>x.id===d.out);if(j)openTask(null,{title:'রিভিউ: '+j.name,kind:'review',source:j.agent,project:j.projects[0]&&j.projects[0].id,est:15});return}
+  if(d.newreview){openTask(null,{kind:'review',source:d.newreview,title:'রিভিউ: ',est:15});return}
+  if(d.newtaskp){openTask(null,{project:d.newtaskp});return}
+  if(d.set){let v=d.v;if(v==='true')v=true;if(v==='false')v=false;if(d.set==='study'&&v!==S.set.study)log('study',{to:v});saveSet({[d.set]:v});return}
+  if(d.clar){save('clar',today());log('clarity',{v:+d.clar});render();return}
+  if(d.conf){const box=b.closest('.jit');for(const x of box.querySelectorAll('[data-conf]'))x.setAttribute('aria-pressed',x===b);box.dataset.conf=d.conf;return}
+  if(d.jitsave){const box=b.closest('.jit'),ob=box.querySelector('[data-f=obstacle]').value.trim(),cf=+box.dataset.conf||null;
+    upd('tasks/'+d.jitsave,{obstacle:ob||'—',confidence:cf});log('obstacle',{task:d.jitsave,len:ob.length,confidence:cf});toast(cf&&cf<=2?'কাজটা ছোট করে ভাঙুন — প্রথম ১০ মিনিটের অংশটা আলাদা কাজ করে দিন':'লিখে রাখা হলো');return}
+  const a=d.act;if(!a)return;
+  if(a==='all'){S.all=!S.all;render()}
+  if(a==='ai')askAI();
+  if(a==='newp')openP(null);
+  if(a==='newagent')openAgent(null);
+  if(a==='newtask')openTask(null,S.agent!=='all'&&route()==='agents'?{}:{});
+  if(a==='close')closeM();
+  if(a==='reauto')loadAutos(true);
+  if(a==='cf-yes'){const c=S.confirm,j=allJobs().find(x=>x.id===c.id);S.confirm=null;if(j)toggleJob(j,c.on);render()}
+  if(a==='cf-no'){S.confirm=null;render()}
+  if(a==='export'){const data=JSON.stringify({exported:new Date().toISOString(),projects:S.P,tasks:S.T,agents:S.A,jobs:S.J,marks:S.M,log:S.L,settings:S.set},null,1);
+    navigator.clipboard.writeText(data).then(()=>toast('কপি হয়েছে — কোথাও পেস্ট করে রাখুন'),()=>toast('কপি করা গেল না'))}
+});
+document.addEventListener('input',e=>{if(e.target.id==='tq'){S.q=e.target.value;render()}});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='pf')saveP(f);
+  if(f.id==='tf')saveTask(f);
+  if(f.id==='af')saveAgent(f);
+  if(f.id==='jf'){const g=n=>f.elements[n].value.trim();if(!g('name'))return;setDoc('jobs/j-'+uid(),{agent:f.dataset.agent,name:g('name'),schedule:g('schedule'),project:g('project')||null,enabled:true,created:Date.now()}).then(ok=>{if(ok)toast('যোগ হয়েছে')})}
+});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+
+render();
+
+/* ---------- boot ---------- */
+function startData(db){
+    const timer=setTimeout(()=>{if(!S.loaded.p)$('#status').textContent='ডেটা এখনও আসেনি — সংযোগ ধীর হতে পারে।'},10000);
+    S.db=db;S.openAt=Date.now();
+    log('open',{dev:matchMedia('(max-width:600px)').matches?'mobile':'pc'});
+    const fail=e=>{$('#status').textContent='ডেটা লোডে সমস্যা ('+(e&&e.code||'')+')'};
+    const docs=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
+    db.collection('projects').onSnapshot(s=>{S.P=docs(s).sort((a,b)=>(b.impact||0)-(a.impact||0));S.loaded.p=true;if(!s.metadata.fromCache){clearTimeout(timer);$('#status').textContent=''}render()},fail);
+    db.collection('tasks').onSnapshot(s=>{S.T=docs(s);S.loaded.t=true;render()},fail);
+    db.collection('agents').onSnapshot(s=>{const had=!!liveAgent();S.A=docs(s).sort((a,b)=>(a.created||0)-(b.created||0));render();if(!had&&liveAgent()&&S.mcp)loadAutos(false)},()=>{});
+    db.collection('jobs').onSnapshot(s=>{S.J=docs(s);render()},()=>{});
+    db.collection('log').orderBy('ts','desc').limit(400).onSnapshot(s=>{S.L=docs(s);render()},()=>{});
+    db.doc('meta/autos').onSnapshot(d=>{if(d.exists&&!S.autosLive){const v=d.data();S.autos=v.items||[];S.autosAt=v.at||null;S.lastSnap=JSON.stringify(S.autos);render()}},()=>{});
+    db.doc('meta/settings').onSnapshot(d=>{if(d.exists){S.set=Object.assign({},DEF_SET,d.data());render()}},()=>{});
+    db.collection('marks').onSnapshot(s=>{S.M=docs(s);render()},()=>{});
+}
+function gate(html){const g=$('#gate');if(!html){g.hidden=true;g.innerHTML='';return}g.innerHTML='<div class="card">'+html+'</div>';g.hidden=false}
+const GICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+async function bootWeb(){
+  let cfg=null;try{cfg=(await import('./firebase-config.js')).default}catch(e){}
+  if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey)){gate('<h1>এখন কী?</h1><p>এই সাইটে লগইন এখনও চালু হয়নি (Firebase কনফিগ বাকি)।</p><p class="mut">সাইটের মালিক: README-র “Firebase setup” ধাপগুলো দেখুন।</p>');return}
+  const V='10.12.2';let A,F,FS;
+  try{[A,F,FS]=await Promise.all(['app','auth','firestore'].map(m=>import('https://www.gstatic.com/firebasejs/'+V+'/firebase-'+m+'.js')))}catch(e){gate('<h1>এখন কী?</h1><p>লোড হয়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>');return}
+  const app=A.initializeApp(cfg),auth=F.getAuth(app),store=FS.getFirestore(app),prov=new F.GoogleAuthProvider();
+  S.signIn=()=>F.signInWithPopup(auth,prov).catch(e=>{if(e&&/popup/.test(e.code||''))F.signInWithRedirect(auth,prov);else toast('লগইন হয়নি ('+(e&&e.code||'')+')')});
+  S.signOut=()=>F.signOut(auth).then(()=>location.reload());
+  F.onAuthStateChanged(auth,u=>{
+    if(!u){gate(`<h1>এখন কী?</h1><p style="font-size:18px">প্রতিবার কাজে বসে “এখন কী করব?” — এর উত্তর ১০ সেকেন্ডে। আপনার কাজ, প্রজেক্ট আর AI এজেন্ট এক জায়গায়; কাজ ঠিকমতো করলে নম্বর।</p>
+      <button class="g" data-signin="1">${GICON}Google দিয়ে ঢুকুন</button>
+      <p class="mut">আপনার ডেটা আপনার অ্যাকাউন্টে আলাদা থাকে। এটা একটা গবেষণা প্রকল্পেরও অংশ — আপনার তথ্য গবেষণায় যাবে কিনা তা আপনি সেটিংসে ঠিক করবেন (শুরুতে বন্ধ)।</p>`);$('#status').textContent='';return}
+    gate(null);S.user={name:u.displayName||'',email:u.email||''};
+    startData(fsdb(FS,store,'users/'+u.uid));
+    setDoc('meta/profile',{name:S.user.name,email:S.user.email,last:Date.now()});
+    render();
+  });
+}
+function fsdb(FS,store,root){
+  const P=p=>root+'/'+p,clean=d=>JSON.parse(JSON.stringify(d));
+  const wd=d=>({id:d.id,exists:d.exists(),data:()=>d.data(),metadata:d.metadata});
+  const ref=path=>({set:d=>FS.setDoc(FS.doc(store,P(path)),clean(d)),update:d=>FS.updateDoc(FS.doc(store,P(path)),clean(d)),delete:()=>FS.deleteDoc(FS.doc(store,P(path))),
+    get:async()=>wd(await FS.getDoc(FS.doc(store,P(path)))),onSnapshot:(n,e)=>FS.onSnapshot(FS.doc(store,P(path)),d=>n(wd(d)),e)});
+  const q=(path,mods)=>({orderBy:(f,dir)=>q(path,mods.concat(FS.orderBy(f,dir))),limit:n=>q(path,mods.concat(FS.limit(n))),doc:id=>ref(path+'/'+id),
+    onSnapshot:(n,e)=>FS.onSnapshot(FS.query(FS.collection(store,P(path)),...mods),s=>n({docs:s.docs.map(wd),metadata:s.metadata,size:s.size,empty:s.empty}),e)});
+  return{collection:p=>q(p,[]),doc:p=>ref(p)};
+}
+(async()=>{
+  if(WEB){bootWeb();return}
+  const cl=window.claude;
+  if(!cl||!cl.use){$('#status').textContent='এই পেজ claude.ai-তে খুললে আপনার ডেটা দেখাবে।';return}
+  cl.use('db').then(db=>{
+    if(!db){$('#status').textContent='ডেটাবেস পাওয়া যাচ্ছে না (সাইন-ইন আছে তো?)';return}
+    startData(db);
+  });
+  cl.use('sample').then(s=>{S.sample=s||null;render()});
+  cl.use('mcp').then(async m=>{
+    S.mcp=m||null;if(!m){render();return}
+    try{const lt=await m.listTools();S.hasBridge=(lt.servers||[]).some(x=>x.server===LOCAL&&(x.tools||[]).length)}catch(e){}
+    if(S.hasBridge){try{const r=await m.callTool(LOCAL,'rank',{prompt:'',provider:'__list__'},{cache:false});const pl=r.payload||{};S.providers=Array.isArray(pl.providers)?pl.providers:[]}catch(e){}}
+    render();loadAutos(false);
+  });
+})();
+}
+</script>
+</body>
+</html>

@@ -2,6 +2,24 @@
   "_howto": "Add one object per game. 'play' is a folder inside games/ (e.g. games/my-game/) or a full URL. Leave 'play' empty for projects without a web build; they show in the archive with a source link.",
   "featured": [
     {
+      "title": "এখন কী? (Ekhon Ki)",
+      "year": 2026,
+      "engine": "JavaScript + Firebase",
+      "description": "A personal work assistant from my MSc research: it picks your next task from the time and energy you have, keeps every AI agent you use (Claude, ChatGPT, Gemini…) in one place, asks what and why for each task, and gives marks for doing work properly. Sign in with Google; your data stays in your own account.",
+      "tags": [
+        "Productivity",
+        "AI agents",
+        "Gamification",
+        "Research MVP",
+        "Bangla"
+      ],
+      "controls": "Sign in with Google, try the example data, or add your own projects and tasks.",
+      "play": "https://sristy0807.github.io/sristy/apps/ekhon-ki/",
+      "cta": "Open",
+      "source": "",
+      "thumbnail": ""
+    },
+    {
       "title": "Qubit Quest",
       "year": 2026,
       "engine": "JavaScript",
