@@ -67,7 +67,7 @@ def walker(t, ctx, k=1.0):
     phi = 2 * math.pi * _PHI[min(len(_PHI) - 1, int(t * 50))]
     s = math.sin(phi)
     bob = -2.5 * abs(math.cos(phi))
-    wx = keyed(S1_CAM, min(t, 36.2)) - 300
+    wx = keyed(S1_CAM, min(t, 36.2)) - (300 if ctx.ow == 1920 else 215)
     parts = [
         circle(4, -142, 11, -1.2),
         cr([(-9, -146), (-14, -120), (-18, -82), (-17, -42)]),

@@ -47,6 +47,7 @@ KW = {"বনলতা", "সেন", "শান্তি", "নীড়ের"
 def build():
     s1, s2a, s2b, s2c = SC.build_s1(), SC.build_s2a(), SC.build_s2b(), SC.build_s2c()
     s3d, s3m, s3e = SC.build_s3d(), SC.build_s3m(), SC.build_s3e()
+    s1.vscale = 1150 / 1400
     # (start, end, shot) — neighbours crossfade over their overlap
     base = [(0, 42.4, s1), (41.6, 54.9, s2a), (54.1, 70.1, s2b), (69.3, 84.2, s2a), (83.4, 92.7, s2c), (91.9, 130.3, s3d), (129.5, 140.5, s3e)]
     overlays = [(91.9, 130.3, s3m)]
@@ -66,7 +67,8 @@ def sketch_layers(base, overlays, t, ow, oh, view_w):
                 w = 1 - ease((t - a2) / (b - a2))
             else:           # I am newer: fade in across (a..b2)
                 w = ease((t - a) / (b2 - a))
-        g, ac = K.render_layers(s, t, ow, oh, view_w)
+        vw = view_w * (getattr(s, "vscale", 1.0) if view_w != 1920 else 1.0)
+        g, ac = K.render_layers(s, t, ow, oh, vw)
         gs.append(g * w)
         as_.append(ac * w)
         ws.append(w)
@@ -203,7 +205,8 @@ REEL_DUR = 92.4 - 42.0   # visuals to master 92.4
 class FrameReel:
     PANEL = (1080, 790, 452)   # w, h, top y
 
-    def __init__(self):
+    def __init__(self, off=REEL_OFF, gate=43.2):
+        self.off, self.gate = off, gate
         self.base, self.over = build()
         self.poem = Poem(68, 42, 960)
         im = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
@@ -223,7 +226,7 @@ class FrameReel:
         self.bg = bg
 
     def __call__(self, tr):
-        t = tr + REEL_OFF
+        t = tr + self.off
         pw, ph, py = self.PANEL
         g, a = sketch_layers(self.base, self.over, t, pw, ph, 1400)
         rgb = K.to_rgb(g, a, pw, ph)
@@ -233,7 +236,7 @@ class FrameReel:
         im.alpha_composite(self.top)
         im.alpha_composite(self.band[0], self.band[1])
         txt = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        if t >= 43.2:
+        if t >= self.gate:
             self.poem.draw(txt, t, 540, 1400, prev_gap=30)
         im.alpha_composite(txt)
         return im.convert("RGB")
@@ -249,7 +252,7 @@ def K_fade(layer, a):
 
 # ------------------------------------------------------------------ encode
 def encode(kind, i0, i1, out):
-    fr = Frame169() if kind == "169" else FrameReel()
+    fr = Frame169() if kind == "169" else FrameReel(1.5, 0) if kind == "reelfull" else FrameReel()
     W, H = (1920, 1080) if kind == "169" else (1080, 1920)
     tmp = out[:-4] + ".part.mp4"
     p = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -268,8 +271,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "stills":
         kind = sys.argv[2]
-        fr = Frame169() if kind == "169" else FrameReel()
+        fr = Frame169() if kind == "169" else FrameReel(1.5, 0) if kind == "reelfull" else FrameReel()
         for ts in sys.argv[3:]:
-            fr(float(ts)).save(f"stills/{kind}_{float(ts):07.2f}.jpg", quality=90)
+            fr(float(ts)).save(f"stills2/{kind}_{float(ts):07.2f}.jpg", quality=90)
     elif cmd == "chunk":
         encode(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5])
