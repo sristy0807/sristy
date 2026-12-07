@@ -197,7 +197,7 @@ function pool(){
     if(t.status==='done'||t.status==='dropped')continue;
     if(t.snooze&&t.snooze>today())continue;
     const p=P(t.project);
-    const ok=t.kind==='review'?(!p||p.status==='active'||p.status==='decide'):p&&(p.status==='active'||(t.kind==='decide'&&p.status==='decide'));
+    const ok=t.kind==='review'?(!p||p.status==='active'||p.status==='decide'):(!p||p.status==='active'||(t.kind==='decide'&&p.status==='decide'));
     if(!ok)continue;
     if(t.device==='pc'&&c.device==='mobile')continue;
     if((+t.est||30)>c.min*1.5)continue;
@@ -396,6 +396,13 @@ function vScore(){
    ${recent.length?recent.map(m=>`<details><summary style="min-height:40px;display:flex;justify-content:space-between;align-items:center;cursor:pointer"><span>${esc(m.label||'')}</span><b>+${+m.pts||0}</b></summary>${m.parts?`<ul class="brk">${m.parts.map(x=>`<li><span>${esc(x[0])}</span><b class="${x[1]<0?'neg':''}">${x[1]>0?'+':''}${x[1]}</b></li>`).join('')}</ul>`:''}</details>`).join(''):'<p class="mut">এখনও কোনো নম্বর নেই। একটা কাজ শেষ করে “নম্বর নিন” চাপুন।</p>'}
   </section>`;
 }
+async function deleteProject(id,mode){
+  const p=P(id);if(!p)return;const ts=S.T.filter(t=>t.project===id);
+  for(const t of ts){if(mode==='all')await del('tasks/'+t.id);else await upd('tasks/'+t.id,{project:null})}
+  await del('projects/'+id);log('status',{project:id,from:p.status,to:'deleted',text:p.name+': মুছে ফেলা হয়েছে'+(ts.length?(mode==='all'?` (${ts.length}টি কাজসহ)`:` (${ts.length}টি কাজ প্রজেক্ট-ছাড়া রাখা হলো)`):'')});
+  closeM();toast('মুছে ফেলা হয়েছে');
+}
+const allDone=p=>{const ts=S.T.filter(t=>t.project===p.id&&t.status!=='dropped');return ts.length>0&&ts.every(t=>t.status==='done')};
 async function seedDemo(){
   if(!S.db)return;const now=Date.now();
   const P1=[['p-d1','নতুন চাকরির প্রস্তুতি','career','active',5,'৬ মাসে ভালো রোলে যাওয়া'],['p-d2','মাস্টার্সের থিসিস','learning','active',4,'সময়মতো ডিগ্রি শেষ'],['p-d3','ইউটিউব চ্যানেল','creative','decide',3,'পাশে একটা আয়ের পথ'],['p-d4','বাড়ির কাজ','life','active',3,'পরিবারের সাথে শান্তিতে থাকা']];
@@ -550,7 +557,7 @@ function st(p){
   const jb=allJobs().filter(j=>j.enabled&&j.projects.some(x=>x.id===p.id)),zf=jb.some(j=>jobFlag(j));
   return `<button class="st" data-open="${esc(p.id)}" style="--c:${area(p)[1]}"><i class="dot ${esc(p.status)}"></i><div><b>${esc(p.name)}</b>
    <small>${esc((p.capsule&&p.capsule.next)||p.goal||'')}</small><small>${ST[p.status]||''} · ${open} কাজ · ছোঁয়া ${ago(p.touched)}</small>
-   ${jb.length?`<span class="pill ${zf?'z':''}">${jb.length}টি এজেন্ট-কাজ${zf?' — চেক করুন':''}</span>`:''}</div></button>`;
+   ${jb.length?`<span class="pill ${zf?'z':''}">${jb.length}টি এজেন্ট-কাজ${zf?' — চেক করুন':''}</span>`:''}${p.status==='active'&&allDone(p)?'<span class="pill">সব কাজ শেষ — প্রজেক্ট শেষ করবেন?</span>':''}</div></button>`;
 }
 function vReview(){return vScore()+vReview0()}
 function vReview0(){
@@ -558,14 +565,14 @@ function vReview0(){
   for(const l of done){const k=l.area||'life';by[k]=(by[k]||0)+1}
   const mx=Math.max(1,...Object.values(by));
   const clar=S.L.filter(l=>l.type==='clarity'&&l.ts>wk),cavg=clar.length?(clar.reduce((s,l)=>s+(+l.v||0),0)/clar.length).toFixed(1):null;
-  const q=S.P.filter(p=>p.status==='decide').concat(S.P.filter(p=>p.status==='active'&&(Date.now()-(p.touched||0))>7*864e5));
+  const q=S.P.filter(p=>p.status==='decide').concat(S.P.filter(p=>p.status==='active'&&(allDone(p)||(Date.now()-(p.touched||0))>7*864e5)));
   const dec=S.L.filter(l=>l.type==='status'||l.type==='automation').slice(0,15);
   const btn=(p,s,l)=>`<button class="${p.status===s?'pri':'ghost'} sm" data-setst="${s}" data-id="${esc(p.id)}">${l}</button>`;
   return `<section class="sec"><h2>এই সপ্তাহ</h2><p>${done.length}টি কাজ শেষ${cavg?` · কাজে বসে স্পষ্টতা গড়ে ${cavg}/৫`:''}। কোন দিকে সময় গেল:</p>
    <div class="bars">${Object.keys(AREA).filter(k=>by[k]).map(k=>`<div class="r" style="--c:${AREA[k][1]}"><span>${AREA[k][0]}</span><div class="b"><i style="width:${by[k]/mx*100}%"></i></div><b>${by[k]}</b></div>`).join('')||'<p class="mut">এখনও কোনো কাজ শেষ হিসেবে মার্ক হয়নি।</p>'}</div></section>
   <section class="sec"><h2>সিদ্ধান্ত নিন (${q.length})</h2><p class="mut">বিরতি/বাদ দিলে “কোথায় থেমেছিলাম” লিখে রাখতে হবে — পরে ফিরে এলে শূন্য থেকে শুরু করতে হবে না।</p>
    ${q.length?q.map(p=>{const c=p.capsule||{},open=S.T.filter(t=>t.project===p.id&&t.status!=='done').length,au=allJobs().filter(j=>j.enabled&&j.projects.some(x=>x.id===p.id)).length;
-   return `<div class="rv" style="--c:${area(p)[1]}"><h3>${esc(p.name)}</h3><span class="pill">${ST[p.status]}</span>
+   return `<div class="rv" style="--c:${area(p)[1]}"><h3>${esc(p.name)}</h3><span class="pill">${ST[p.status]}</span>${p.status==='active'&&allDone(p)?' <span class="pill">সব কাজ শেষ</span>':''}
    <dl><dt>লক্ষ্য</dt><dd>${esc(p.goal||'—')}</dd><dt>যেখানে আছে</dt><dd>${esc(c.where||'—')}</dd><dt>কাজে লাগবে</dt><dd>${esc(c.assets||'—')}</dd><dt>খোলা কাজ</dt><dd>${open}টি${au?` · <b>${au}টি এজেন্ট-কাজ চলছে</b>`:''}</dd></dl>
    <div class="row">${btn(p,'active','চালু রাখি')}${btn(p,'paused','বিরতি')}${btn(p,'parked','আইডিয়া ব্যাংকে')}${btn(p,'dropped','বাদ')}${btn(p,'done','শেষ')}<button class="ghost sm" data-open="${esc(p.id)}">বিস্তারিত</button></div></div>`}).join(''):'<div class="empty">সব প্রজেক্টের সিদ্ধান্ত নেওয়া আছে।</div>'}</section>
   <section class="sec"><h2>সিদ্ধান্তের খাতা</h2>${dec.length?`<table class="stack"><thead><tr><th>কবে</th><th>কী</th><th>কেন</th></tr></thead><tbody>${dec.map(l=>`<tr><td class="nw">${esc(new Date(l.ts).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</td><td>${esc(l.text||'')}</td><td>${esc(l.why||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">এখনও কোনো সিদ্ধান্ত লেখা হয়নি।</p>'}</section>`;
@@ -638,7 +645,7 @@ async function saveTask(f){
 }
 function openP(id,want){
   const p=id?P(id):null,c=(p&&p.capsule)||{},s=want||(p&&p.status)||'active',ar=(p&&p.area)||'career';
-  const tasks=p?S.T.filter(t=>t.project===p.id&&t.status!=='dropped').sort((a,b)=>(a.status==='done')-(b.status==='done')):[];
+  const all=p?S.T.filter(t=>t.project===p.id&&t.status!=='dropped'):[],tasks=all.filter(t=>t.status!=='done'),doneT=all.filter(t=>t.status==='done');
   const jb=p?allJobs().filter(j=>j.projects.some(x=>x.id===p.id)):[];
   modal(`<form id="pf" data-id="${esc(id||'')}" data-prev="${esc(p?p.status:'')}">
   <div class="row" style="justify-content:space-between"><h2 style="font-size:24px">${p?esc(p.name):'নতুন প্রজেক্ট'}</h2><button type="button" class="ghost" data-act="close" aria-label="বন্ধ">✕</button></div>
@@ -658,8 +665,10 @@ function openP(id,want){
    <label class="w">Claude অটোমেশন মেলানোর keywords (কমা দিয়ে)<input name="keys" value="${esc((p&&p.keys||[]).join(', '))}"></label>
   </div>
   ${jb.length?`<p class="mut">এজেন্ট-কাজ: ${jb.map(j=>esc((AG(j.agent)||{}).name+': '+j.name)+(j.enabled?'':' (বন্ধ)')).join(' · ')}</p>`:''}
-  <div class="err" id="perr"></div><button class="pri" style="width:100%">সেভ</button></form>
-  ${p?`<h3 style="font-size:17px;margin-top:18px">কাজ</h3><ul class="tl">${tasks.map(t=>`<li class="${t.status==='done'?'dn':''}" style="--c:${area(p)[1]}"><i class="c"></i><button class="tx" data-edit="${esc(t.id)}"><b>${esc(t.title)}</b><small>${esc(t.why||'')}</small></button>${t.status==='done'?`<button class="ghost sm" data-task="undo" data-id="${esc(t.id)}">ফেরাও</button>`:`<button class="ghost sm" data-task="done" data-id="${esc(t.id)}">শেষ</button>`}</li>`).join('')||'<li><span class="mut">কোনো কাজ নেই</span></li>'}</ul>
+  <div class="err" id="perr"></div><div class="row"><button class="pri" style="flex:1">সেভ</button>${p?`<button type="button" class="ghost" data-pdel="${esc(p.id)}">মুছুন</button>`:''}</div>
+  <div id="pdelbox"></div></form>
+  ${p?`<h3 style="font-size:17px;margin-top:18px">চলমান কাজ (${tasks.length})</h3><ul class="tl">${tasks.map(t=>`<li style="--c:${area(p)[1]}"><i class="c"></i><button class="tx" data-edit="${esc(t.id)}"><b>${esc(t.title)}</b><small>${esc(t.why||'')}</small></button><button class="ghost sm" data-task="done" data-id="${esc(t.id)}">শেষ</button></li>`).join('')||`<li><span class="mut">${doneT.length?'সব কাজ শেষ। প্রজেক্টটাও শেষ হলে উপরে অবস্থা “শেষ” করে দিন।':'কোনো কাজ নেই'}</span></li>`}</ul>
+  ${doneT.length?`<details><summary class="mut" style="min-height:40px;display:flex;align-items:center;cursor:pointer">শেষ হওয়া কাজ (${doneT.length})</summary><ul class="tl">${doneT.map(t=>`<li class="dn" style="--c:${area(p)[1]}"><i class="c"></i><button class="tx" data-edit="${esc(t.id)}"><b>${esc(t.title)}</b><small>${t.marks?'+'+t.marks.total+' নম্বর':''}</small></button><button class="ghost sm" data-task="undo" data-id="${esc(t.id)}">ফেরাও</button></li>`).join('')}</ul></details>`:''}
   <button class="ghost" data-newtaskp="${esc(p.id)}">+ এই প্রজেক্টে কাজ</button>`:''}`,AREA[ar][1]);
   setTimeout(()=>{const f=$('#pf [name=where]');if(want&&f)f.focus()},50);
 }
@@ -722,6 +731,12 @@ document.addEventListener('click',e=>{
   if(d.q){for(const x of b.parentNode.querySelectorAll('[data-q]'))x.setAttribute('aria-pressed',x===b);$('#df').dataset.q=d.q;return}
   if(d.finish){const f=$('#df');taskAct('done',f.dataset.id,f.dataset.r,d.finish==='skip'?{}:{met:f.dataset.met||null,q:+f.dataset.q||null});closeM();return}
   if(d.demo){seedDemo();return}
+  if(d.pdel){const p=P(d.pdel),n=S.T.filter(t=>t.project===p.id).length,jb=allJobs().filter(j=>j.projects.some(x=>x.id===p.id)).length;
+    $('#pdelbox').innerHTML=`<div class="alert" style="margin-top:12px"><b class="d"></b><div><b>“${esc(p.name)}” মুছবেন?</b> এটা ফেরানো যাবে না।${n?` এর ${n}টি কাজ আছে।`:''}${jb?` ${jb}টি এজেন্ট-কাজ এই প্রজেক্টে যুক্ত; সেগুলো চলতেই থাকবে।`:''}
+      <p class="mut" style="margin:6px 0">কাজ শেষ হয়ে গেলে মোছার বদলে অবস্থা “শেষ” রাখাই ভালো — ইতিহাস আর নম্বর থেকে যায়।</p>
+      <div class="row">${n?`<button type="button" class="pri sm" data-pdelgo="${esc(p.id)}" data-mode="all">প্রজেক্ট ও কাজ মুছুন</button><button type="button" class="ghost sm" data-pdelgo="${esc(p.id)}" data-mode="keep">শুধু প্রজেক্ট মুছুন</button>`:`<button type="button" class="pri sm" data-pdelgo="${esc(p.id)}" data-mode="all">মুছুন</button>`}<button type="button" class="ghost sm" data-pdelno="1">না</button></div></div></div>`;return}
+  if(d.pdelno){$('#pdelbox').innerHTML='';return}
+  if(d.pdelgo){deleteProject(d.pdelgo,d.mode);return}
   if(d.signout){S.signOut&&S.signOut();return}
   if(d.signin){S.signIn&&S.signIn();return}
   if(d.open){e.preventDefault();openP(d.open);return}
